@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BOTTONIERE, FILE, altezza, leggiAccordo, nomeAccordo, nomeNota,
-  notaDelGrado, notaDelTasto, scriviAccordo, suoniDelTasto, trovaPosizioni, vociDeiPassi
+  notaDelGrado, notaDelTasto, passiDellAscolto, scriviAccordo, suoniDelTasto, trovaPosizioni, vociDeiPassi
 } from '../assets/js/stradella-core.js';
 
 const SIGLE = { controbasso: 'cb', basso: '', maggiore: 'M', minore: 'm', settima: '7', diminuito: 'dim' };
@@ -75,7 +75,7 @@ test('sesta e tredicesima si prendono allo stesso modo in tutte le tonalità', (
     for (const bassi of [120, 96, 80]) {
       const file = (tipo) => {
         const [{ tasti, facoltativo }] = trovaPosizioni(leggi(radice + tipo, 'en'), { bassi });
-        return [tasti.slice(1).map(({ fila }) => fila).join(), facoltativo?.tasto.fila];
+        return [tasti.slice(1).map(({ fila }) => fila).sort().join(), facoltativo?.tasto.fila];
       };
       assert.deepEqual(file('6'), ['3', 2], `${radice}6 su ${bassi}`);
       assert.deepEqual(file('13'), ['3,4', 3], `${radice}13 su ${bassi}`);
@@ -120,6 +120,41 @@ test('l\'ascolto suona le note dei tasti, ognuna una volta sola', () => {
   }
   const doppio = vociDeiPassi([{ dopo: 0, tasti: [{ fila: 2, colonna: 0 }, { fila: 2, colonna: 0 }] }]);
   assert.equal(doppio[0].voci.length, 6);
+});
+
+test('gli accordi sono in ordine di mano: prima quello sul basso, poi i più lontani', () => {
+  const attesi = {
+    'C13': 'C C7 Am', 'C9': 'C C7 Gm', 'C7#9': 'C C7 Cm', 'C13b9': 'C C7 AM', 'C7b9': 'C C7 B♭dim',
+    'Cm9': 'C Cm Gm', 'Cm11': 'C Cm B♭M', 'Cm6': 'C Cm Cdim', 'Cm(maj7)': 'C Cm GM', 'Cmaj9': 'C CM GM',
+    'F13': 'F F7 Dm', 'Csus4': 'C F G'
+  };
+  for (const [accordo, atteso] of Object.entries(attesi)) assert.equal(combinazioni(accordo)[0], atteso, accordo);
+  for (const bassi of [120, 96, 80]) {
+    for (const radice of RADICI) {
+      const [{ tasti }] = trovaPosizioni(leggi(radice + '13', 'en'), { bassi });
+      assert.deepEqual(tasti.slice(1).map(({ fila }) => fila), [4, 3], `${radice}13 su ${bassi}`);
+    }
+  }
+});
+
+test('l\'ascolto fa entrare il basso, un accordo alla volta e infine il facoltativo', () => {
+  const entrate = (testo) => {
+    const [posizione] = trovaPosizioni(leggi(testo, 'en'));
+    return passiDellAscolto(posizione).map(({ tasti, dopo }) => `${dopo.toFixed(2)} ${combinazione({ tasti })}`);
+  };
+  assert.deepEqual(entrate('C13'), ['0.00 C', '0.45 C7', '1.15 Am', '2.40 Gm']);
+  assert.deepEqual(entrate('Cm7b5'), ['0.00 C', '0.45 E♭m', '1.70 E♭dim']);
+  assert.deepEqual(entrate('C'), ['0.00 C', '0.45 CM']);
+  assert.deepEqual(entrate('Csus4'), ['0.00 C F G']);
+  for (const radice of RADICI) {
+    for (const tipo of TIPI) {
+      for (const posizione of trovaPosizioni(leggi(radice + tipo, 'en'))) {
+        const passi = passiDellAscolto(posizione);
+        assert.ok(vociDeiPassi(passi).every(({ voci }) => voci.length), radice + tipo);
+        assert.equal(passi.flatMap(({ tasti }) => tasti).length, posizione.tasti.length + (posizione.facoltativo ? 1 : 0));
+      }
+    }
+  }
 });
 
 test('il controbasso suona la terza maggiore del basso accanto', () => {

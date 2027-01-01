@@ -1,7 +1,7 @@
 import {
   BOTTONIERE, INCLINAZIONE, altezza, conSimboli, leggiAccordo,
-  nomeAccordo, nomeNota, notaDelTasto, scriviAccordo, trovaPosizioni, vociDeiPassi
-} from './stradella-core.js?v=161d03d0';
+  nomeAccordo, nomeNota, notaDelTasto, passiDellAscolto, scriviAccordo, trovaPosizioni, vociDeiPassi
+} from './stradella-core.js?v=baa6b7bd';
 import { ferma, suona } from './stradella-suono.js?v=dbe76927';
 
 const TESTI = {
@@ -74,7 +74,6 @@ const TIPI = [
 ];
 const INIZIALE = leggiAccordo('Cmin7b5');
 const BASSI_INIZIALI = 120;
-const ENTRATE = [0, .45, 1.7];
 const TENUTA = 1.9;
 const FUORI_ELENCO = '?';
 
@@ -304,14 +303,7 @@ function monta(sezione) {
       zittisci();
       return;
     }
-    const { tasti, facoltativo } = posizione();
-    const passi = [
-      tasti.filter(({ fila }) => fila < 2),
-      tasti.filter(({ fila }) => fila > 1),
-      facoltativo ? [facoltativo.tasto] : []
-    ].map((premuti, numero) => ({ tasti: premuti, dopo: ENTRATE[numero] }))
-      .filter(({ tasti: premuti }) => premuti.length);
-    if (!passi.length) return;
+    const passi = passiDellAscolto(posizione());
 
     document.querySelector('.barra:not(.in-pausa):not(.in-uscita) .barra-play')?.click();
     const durata = passi[passi.length - 1].dopo + TENUTA;

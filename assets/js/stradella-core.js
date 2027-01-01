@@ -74,6 +74,24 @@ export function suoniDelTasto(tasto) {
 const REGISTRI_BASSI = [[28, .9], [40, .8], [52, .4]];
 const REGISTRI_ACCORDI = [[55, .5], [67, .22]];
 
+const PRIMO_ACCORDO = .45;
+const ACCORDO_SEGUENTE = .7;
+const PRIMA_DEL_FACOLTATIVO = 1.25;
+
+export function passiDellAscolto({ tasti, facoltativo }) {
+  const accordi = tasti.filter(({ fila }) => fila > 1);
+  const passi = [
+    { tasti: tasti.filter(({ fila }) => fila < 2), dopo: 0 },
+    ...accordi.map((tasto, numero) => ({
+      tasti: [tasto], dopo: PRIMO_ACCORDO + ACCORDO_SEGUENTE * numero
+    }))
+  ];
+  if (facoltativo) {
+    passi.push({ tasti: [facoltativo.tasto], dopo: passi[passi.length - 1].dopo + PRIMA_DEL_FACOLTATIVO });
+  }
+  return passi;
+}
+
 export function vociDeiPassi(passi) {
   const sentite = new Set();
   return passi.map(({ tasti, dopo }) => {
@@ -509,11 +527,18 @@ export function trovaPosizioni(accordo, { bassi = 120, quante = 4, scarto = SCAR
     const migliore = posizioni.find(esatta);
     if (migliore) scelte.splice(quante - 1, 1, migliore);
   }
-  const perFila = (a, b) => a.fila - b.fila || a.colonna - b.colonna;
+  const inOrdineDiMano = (basso) => {
+    const fondamentale = basso.colonna + (basso.fila === 0 ? 4 : 0);
+    const distanza = ({ colonna }) => Math.abs(colonna - fondamentale);
+    const settima = ({ fila }) => dominante && fila === 4;
+    return (a, b) => (a.fila > 1) - (b.fila > 1)
+      || (a.fila > 1 && (distanza(a) - distanza(b) || settima(b) - settima(a)))
+      || a.fila - b.fila || a.colonna - b.colonna;
+  };
   return scelte.map((posizione) => {
     const { tasti: [basso, ...altri], costo, suoni } = posizione;
     return {
-      tasti: [basso, ...altri.sort(perFila)],
+      tasti: [basso, ...altri.sort(inOrdineDiMano(basso))],
       costo,
       ...descriviSuoni(accordo, suoni, completa(posizione))
     };
