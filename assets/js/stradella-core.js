@@ -436,35 +436,75 @@ export function trovaPosizioni(accordo, { bassi = 120, quante = 4, scarto = SCAR
           + PESI.lontano * lontani;
         if (!migliore || costo < migliore.costo) migliore = { tasti, costo };
       }
-      if (migliore) posizioni.push({ ...migliore, suoni });
+      if (migliore) posizioni.push({ ...migliore, suoni, scelta });
     }
   }
 
   posizioni.sort((a, b) => a.costo - b.costo);
-  const scelte = posizioni
-    .filter((posizione) => posizione.costo <= posizioni[0].costo + scarto)
-    .slice(0, quante);
+  const completa = ({ tasti, suoni, scelta }) => {
+    if (scelta.length >= TASTI_AGGIUNTI) return null;
+    const accordi = scelta.filter((pezzo) => !pezzo.bassoAggiunto);
+    if (!accordi.length) return null;
+    const coperte = new Set(accordi.flatMap((pezzo) => pezzo.suoni));
+    const scoperte = [...obbligatori, ...facoltativi].filter((nota) => !coperte.has(nota));
+    const proposte = pezzi
+      .filter((pezzo) => !pezzo.bassoAggiunto && !scelta.includes(pezzo))
+      .filter((pezzo) => pezzo.suoni.every((nota) => ammessi.has(nota)))
+      .map((pezzo) => ({ pezzo, utili: scoperte.filter((nota) => pezzo.suoni.includes(nota)) }))
+      .filter(({ utili }) => utili.length
+        && (utili.length === scoperte.length || utili.some((nota) => !suoni.has(nota))))
+      .flatMap(({ pezzo, utili }) => pezzo.posti.map((tasto) => ({
+        tasto, utili, larghezza: apertura([...tasti, tasto])
+      })))
+      .filter(({ larghezza }) => larghezza <= APERTURA_MASSIMA)
+      .sort((a, b) => b.utili.length - a.utili.length || a.larghezza - b.larghezza);
+    return proposte[0] ?? null;
+  };
+
+  const impronta = (tasti) => tasti.map(({ fila, colonna }) => `${fila}/${colonna}`).sort().join();
+  const scelte = [];
+  const completate = new Set();
+  for (const posizione of posizioni) {
+    if (scelte.length === quante || posizione.costo > posizioni[0].costo + scarto) break;
+    if (!completate.has(impronta(posizione.tasti))) {
+      const completamento = completa(posizione);
+      if (completamento) completate.add(impronta([...posizione.tasti, completamento.tasto]));
+      scelte.push(posizione);
+    }
+  }
   const esatta = ({ suoni }) => tollerati.every((nota) => !suoni.has(nota));
   if (scelte.length && !scelte.some(esatta)) {
     const migliore = posizioni.find(esatta);
     if (migliore) scelte.splice(quante - 1, 1, migliore);
   }
   const perFila = (a, b) => a.fila - b.fila || a.colonna - b.colonna;
-  return scelte.map(({ tasti: [basso, ...altri], costo, suoni }) => ({
-    tasti: [basso, ...altri.sort(perFila)], costo, ...descriviSuoni(accordo, suoni)
-  }));
+  return scelte.map((posizione) => {
+    const { tasti: [basso, ...altri], costo, suoni } = posizione;
+    return {
+      tasti: [basso, ...altri.sort(perFila)],
+      costo,
+      ...descriviSuoni(accordo, suoni, completa(posizione))
+    };
+  });
 }
 
-function descriviSuoni(accordo, suoni) {
+function descriviSuoni(accordo, suoni, completamento) {
   const voce = (grado) => ({ grado, nota: notaDelGrado(accordo.radice, grado) });
   const presente = ({ nota }) => suoni.has(altezza(nota));
   const numero = ({ grado }) => Number(grado.replace(/\D/g, ''));
   const semitoni = ({ grado }) => GRADI[grado][1];
   const perGrado = (a, b) => numero(a) - numero(b) || semitoni(a) - semitoni(b);
   const previsti = [...accordo.obbligatori, ...accordo.facoltativi, ...accordo.gruppi.flat()].map(voce);
+  const utili = completamento?.utili ?? [];
+  const portata = ({ nota }) => utili.includes(altezza(nota));
   return {
+    facoltativo: completamento && {
+      tasto: completamento.tasto,
+      aggiunge: accordo.facoltativi.map(voce).filter((v) => portata(v) && !presente(v)),
+      ripete: previsti.filter((v) => portata(v) && presente(v))
+    },
     note: previsti.filter(presente).sort(perGrado),
-    mancanti: accordo.facoltativi.map(voce).filter((v) => !presente(v)),
+    mancanti: accordo.facoltativi.map(voce).filter((v) => !presente(v) && !portata(v)),
     inPiu: accordo.tollerati.map(voce).filter(presente)
   };
 }

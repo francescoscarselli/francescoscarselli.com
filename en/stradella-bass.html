@@ -24,7 +24,7 @@
 <meta property="og:image" content="https://francescoscarselli.com/assets/img/ritratto-apertura-1280.jpg">
 <meta property="og:url" content="https://francescoscarselli.com/en/stradella-bass">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/css/site.css?v=b9aeaa5e">
+<link rel="stylesheet" href="../assets/css/site.css?v=8eec5ceb">
 </head>
 <body>
 <a class="salta" href="#principale">Skip to content</a>
@@ -41,49 +41,51 @@
 </header>
 <main id="principale">
 <section class="sezione stradella" data-parametro="chord">
-  <div class="contenitore">
-    <h1>Stradella bass</h1>
-    <p>Look up a chord and see which buttons to press with your left hand on the standard (Stradella) bass.</p>
-    <form class="stradella-cerca" role="search">
-      <label>
-        <span class="minuto">Chord</span>
-        <input type="search" name="chord" placeholder="Cmin7b5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-      </label>
-      <div class="stradella-nomi" role="group" aria-label="Note names">
-        <button type="button" data-sistema="sillabe" aria-pressed="false">Do Re Mi</button>
-        <button type="button" data-sistema="lettere" aria-pressed="false">C D E</button>
-      </div>
+  <div class="contenitore stradella-griglia">
+    <div class="stradella-scelta">
+      <h1>Stradella bass</h1>
+      <p>Look up a chord and see which buttons to press with your left hand on the standard (Stradella) bass.</p>
+      <form class="stradella-cerca" role="search">
+        <label>
+          <span class="minuto">Chord</span>
+          <input type="search" name="chord" placeholder="Cmin7b5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        </label>
+        <div class="stradella-nomi" role="group" aria-label="Note names">
+          <button type="button" data-sistema="sillabe" aria-pressed="false">Do Re Mi</button>
+          <button type="button" data-sistema="lettere" aria-pressed="false">C D E</button>
+        </div>
+      </form>
+      <p class="stradella-avviso" role="status" hidden></p>
+      <noscript><p>Looking up chords needs JavaScript enabled in your browser.</p></noscript>
+      <div class="stradella-scelte" hidden></div>
+    </div>
+    <div class="stradella-schema" hidden>
+      <h2></h2>
       <div class="stradella-bassi" role="group" aria-label="Number of bass buttons">
         <span class="minuto">Bass</span>
         <button type="button" data-bassi="120" aria-pressed="false">120</button>
         <button type="button" data-bassi="96" aria-pressed="false">96</button>
         <button type="button" data-bassi="80" aria-pressed="false">80</button>
       </div>
-    </form>
-    <p class="stradella-avviso" role="status" hidden></p>
-    <noscript><p>Looking up chords needs JavaScript enabled in your browser.</p></noscript>
+      <div class="stradella-bottoniera"></div>
+    </div>
     <div class="stradella-esito" hidden>
-      <div class="stradella-testo" aria-live="polite">
-        <div>
-          <h2></h2>
-          <ul class="stradella-tasti"></ul>
-        </div>
+      <div aria-live="polite">
+        <ul class="stradella-tasti"></ul>
         <p class="stradella-note"></p>
       </div>
-      <div class="stradella-bottoniera"></div>
       <div class="stradella-posizioni" role="group" aria-label="Positions">
         <span class="minuto">Positions</span>
         <div></div>
       </div>
     </div>
-    <div class="stradella-scelte" hidden></div>
   </div>
 </section>
 <section class="sezione">
   <div class="contenitore">
     <h2>How to read the layout</h2>
-    <p>The bass is shown in white, the chords in gold. The ringed buttons, A♭, C and E, are the ones recognisable by touch.</p>
-    <p>Seventh and diminished buttons omit the fifth. Any missing or added notes are listed above the layout, together with those that make up the chord.</p>
+    <p>The bass is shown in white, the chords in gold. The dashed button is optional: it completes the chord, but can be left out. The ringed buttons, A♭, C and E, are the ones recognisable by touch.</p>
+    <p>Seventh and diminished buttons omit the fifth. Any missing or added notes are listed together with those that make up the chord.</p>
     <p>80-bass accordions have no diminished row, and some chords are completed with single bass notes.</p>
   </div>
 </section>
@@ -112,7 +114,7 @@
 <script type="module" src="../assets/js/player.js?v=7bae52b1"></script>
 <script type="module" src="../assets/js/nav.js?v=cbcdaef7"></script>
 <script type="module" src="../assets/js/video.js?v=ce2b195b"></script>
-<script type="module" src="../assets/js/stradella.js?v=b7b73302"></script>
+<script type="module" src="../assets/js/stradella.js?v=98403660"></script>
 <script type="module" src="../assets/js/consenso.js?v=8397af10"></script>
 </body>
 </html>

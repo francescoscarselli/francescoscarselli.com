@@ -24,7 +24,7 @@
 <meta property="og:image" content="https://francescoscarselli.com/assets/img/ritratto-apertura-1280.jpg">
 <meta property="og:url" content="https://francescoscarselli.com/bassi-stradella">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/css/site.css?v=b9aeaa5e">
+<link rel="stylesheet" href="assets/css/site.css?v=8eec5ceb">
 </head>
 <body>
 <a class="salta" href="#principale">Vai al contenuto</a>
@@ -41,49 +41,51 @@
 </header>
 <main id="principale">
 <section class="sezione stradella" data-parametro="accordo">
-  <div class="contenitore">
-    <h1>Bassi Stradella</h1>
-    <p>Cerca un accordo e guarda quali tasti premere con la mano sinistra sui bassi standard (Stradella).</p>
-    <form class="stradella-cerca" role="search">
-      <label>
-        <span class="minuto">Accordo</span>
-        <input type="search" name="accordo" placeholder="Do min7b5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-      </label>
-      <div class="stradella-nomi" role="group" aria-label="Nomi delle note">
-        <button type="button" data-sistema="sillabe" aria-pressed="false">Do Re Mi</button>
-        <button type="button" data-sistema="lettere" aria-pressed="false">C D E</button>
-      </div>
+  <div class="contenitore stradella-griglia">
+    <div class="stradella-scelta">
+      <h1>Bassi Stradella</h1>
+      <p>Cerca un accordo e guarda quali tasti premere con la mano sinistra sui bassi standard (Stradella).</p>
+      <form class="stradella-cerca" role="search">
+        <label>
+          <span class="minuto">Accordo</span>
+          <input type="search" name="accordo" placeholder="Do min7b5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        </label>
+        <div class="stradella-nomi" role="group" aria-label="Nomi delle note">
+          <button type="button" data-sistema="sillabe" aria-pressed="false">Do Re Mi</button>
+          <button type="button" data-sistema="lettere" aria-pressed="false">C D E</button>
+        </div>
+      </form>
+      <p class="stradella-avviso" role="status" hidden></p>
+      <noscript><p>Per cercare gli accordi serve JavaScript attivo nel browser.</p></noscript>
+      <div class="stradella-scelte" hidden></div>
+    </div>
+    <div class="stradella-schema" hidden>
+      <h2></h2>
       <div class="stradella-bassi" role="group" aria-label="Numero di bassi della fisarmonica">
         <span class="minuto">Bassi</span>
         <button type="button" data-bassi="120" aria-pressed="false">120</button>
         <button type="button" data-bassi="96" aria-pressed="false">96</button>
         <button type="button" data-bassi="80" aria-pressed="false">80</button>
       </div>
-    </form>
-    <p class="stradella-avviso" role="status" hidden></p>
-    <noscript><p>Per cercare gli accordi serve JavaScript attivo nel browser.</p></noscript>
+      <div class="stradella-bottoniera"></div>
+    </div>
     <div class="stradella-esito" hidden>
-      <div class="stradella-testo" aria-live="polite">
-        <div>
-          <h2></h2>
-          <ul class="stradella-tasti"></ul>
-        </div>
+      <div aria-live="polite">
+        <ul class="stradella-tasti"></ul>
         <p class="stradella-note"></p>
       </div>
-      <div class="stradella-bottoniera"></div>
       <div class="stradella-posizioni" role="group" aria-label="Posizioni">
         <span class="minuto">Posizioni</span>
         <div></div>
       </div>
     </div>
-    <div class="stradella-scelte" hidden></div>
   </div>
 </section>
 <section class="sezione">
   <div class="contenitore">
     <h2>Come si legge lo schema</h2>
-    <p>Il basso è indicato in bianco, gli accordi in oro. I tasti cerchiati, La♭, Do e Mi, sono quelli riconoscibili al tatto.</p>
-    <p>I tasti di settima e diminuita sono privi della quinta. Le note mancanti o aggiunte sono indicate sopra lo schema, insieme a quelle che compongono l'accordo.</p>
+    <p>Il basso è indicato in bianco, gli accordi in oro. Il tasto tratteggiato è facoltativo: completa l'accordo, ma si può omettere. I tasti cerchiati, La♭, Do e Mi, sono quelli riconoscibili al tatto.</p>
+    <p>I tasti di settima e diminuita sono privi della quinta. Le note mancanti o aggiunte sono indicate insieme a quelle che compongono l'accordo.</p>
     <p>Le fisarmoniche da 80 bassi non hanno la fila delle diminuite, e alcuni accordi si completano con i bassi singoli.</p>
   </div>
 </section>
@@ -112,7 +114,7 @@
 <script type="module" src="assets/js/player.js?v=7bae52b1"></script>
 <script type="module" src="assets/js/nav.js?v=cbcdaef7"></script>
 <script type="module" src="assets/js/video.js?v=ce2b195b"></script>
-<script type="module" src="assets/js/stradella.js?v=b7b73302"></script>
+<script type="module" src="assets/js/stradella.js?v=98403660"></script>
 <script type="module" src="assets/js/consenso.js?v=8397af10"></script>
 </body>
 </html>

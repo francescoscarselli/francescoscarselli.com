@@ -56,6 +56,32 @@ test('le posizioni si adattano alla fisarmonica', () => {
   assert.ok(combinazioni('C7b9', { bassi: 80 }).every((voce) => !voce.includes('dim')));
 });
 
+test('il tasto facoltativo completa gli accordi a quattro voci', () => {
+  const facoltativo = (testo, opzioni) => {
+    const [posizione] = trovaPosizioni(leggi(testo, 'en'), opzioni);
+    return posizione.facoltativo && combinazione({ tasti: [posizione.facoltativo.tasto] });
+  };
+  const attesi = {
+    'Cm7b5': 'E♭dim', 'Cmaj7': 'CM', 'Cm7': 'Cm', 'C7': 'CM', 'Cdim7': 'E♭dim', 'C7b5': null,
+    'C': null, 'Cm': null, 'C6': null, 'Cm6': null, 'Cm9': null, 'C9': null, 'Cmaj9': null, 'C7b9': null
+  };
+  for (const [accordo, atteso] of Object.entries(attesi)) assert.equal(facoltativo(accordo), atteso, accordo);
+  assert.equal(facoltativo('Cm7b5', { bassi: 96 }), 'E♭dim');
+  assert.equal(facoltativo('Cm7b5', { bassi: 80 }), null);
+});
+
+test('una posizione non ripete un\'altra con il suo tasto facoltativo', () => {
+  const impronta = (tasti) => tasti.map(({ fila, colonna }) => `${fila}/${colonna}`).sort().join();
+  for (const bassi of [120, 96, 80]) {
+    for (const tipo of ['7b9', 'maj7', 'min7', 'min7b5', '13b9', '7', 'dim7', '9sus4']) {
+      const posizioni = trovaPosizioni(leggi(`Bb${tipo}`, 'en'), { bassi });
+      const complete = posizioni.filter((p) => p.facoltativo)
+        .map((p) => impronta([...p.tasti, p.facoltativo.tasto]));
+      assert.ok(posizioni.every((p) => !complete.includes(impronta(p.tasti))), `${bassi} ${tipo}`);
+    }
+  }
+});
+
 test('il controbasso suona la terza maggiore del basso accanto', () => {
   assert.equal(nomeNota(notaDelTasto({ fila: 0, colonna: 0 }), 'sillabe'), 'Mi');
   assert.equal(nomeNota(notaDelTasto({ fila: 0, colonna: -4 }), 'sillabe'), 'Do');
@@ -211,12 +237,22 @@ test('su ogni fisarmonica ogni accordo suona le note giuste e nessuna estranea',
       const posizioni = trovaPosizioni(accordo, { bassi });
       assert.ok(posizioni.length, `${radice}${tipo} senza posizioni su ${bassi}`);
       const suono = (grado) => altezza(notaDelGrado(accordo.radice, grado));
-      for (const { tasti, note, mancanti, inPiu } of posizioni) {
+      for (const { tasti, note, mancanti, inPiu, facoltativo } of posizioni) {
         const reali = new Set(tasti.flatMap(suoniDelTasto));
         const dichiarate = new Set([...note, ...inPiu].map(({ nota }) => altezza(nota)));
         assert.deepEqual([...reali].sort(), [...dichiarate].sort(), radice + tipo);
         assert.ok(accordo.obbligatori.every((grado) => reali.has(suono(grado))), radice + tipo);
         assert.ok(mancanti.every(({ nota }) => !reali.has(altezza(nota))), radice + tipo);
+        if (facoltativo) {
+          const ammesse = [...accordo.obbligatori, ...accordo.facoltativi, ...accordo.gruppi.flat()].map(suono);
+          const suoi = suoniDelTasto(facoltativo.tasto);
+          assert.ok(suoi.every((nota) => ammesse.includes(nota)), radice + tipo);
+          assert.ok(facoltativo.aggiunge.every(({ nota }) => !reali.has(altezza(nota)) && suoi.includes(altezza(nota))));
+          assert.ok(facoltativo.ripete.every(({ nota }) => reali.has(altezza(nota)) && suoi.includes(altezza(nota))));
+          assert.ok(facoltativo.aggiunge.length + facoltativo.ripete.length > 0);
+          assert.ok(!tasti.some((t) => t.fila === facoltativo.tasto.fila && t.colonna === facoltativo.tasto.colonna));
+          assert.ok(facoltativo.tasto.fila > 1 && facoltativo.tasto.fila < file && tasti.length < 4);
+        }
         assert.equal(suoniDelTasto(tasti[0])[0], altezza(accordo.radice), radice + tipo);
         assert.ok(tasti.length <= 4);
         assert.equal(new Set(tasti.map((t) => `${t.fila}/${t.colonna}`)).size, tasti.length);
