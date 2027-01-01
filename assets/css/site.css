@@ -737,6 +737,7 @@ body.gia-navigato .apertura-foto { animation: none; }
 }
 
 .stradella h1 { font-size: clamp(40px, 5vw, 64px); margin-bottom: var(--s2); }
+.sezione.stradella { padding-top: var(--s3); }
 .stradella-griglia {
   display: grid;
   grid-template: "scelta schema" auto "esito schema" 1fr / minmax(0, 1fr) auto;
@@ -829,7 +830,7 @@ body.gia-navigato .apertura-foto { animation: none; }
 .stradella-note { margin: 12px 0 0; color: rgba(243, 238, 230, .72); font-size: 15px; }
 
 .bottoniera {
-  --scala: 1;
+  --scala: .9;
   display: grid;
   grid-template-columns: auto auto;
   justify-content: start;
@@ -839,13 +840,10 @@ body.gia-navigato .apertura-foto { animation: none; }
 .bottoniera p { grid-column: 2; margin: 0; text-align: center; }
 .bottoniera .bottoniera-mantice { grid-column: 1; align-self: center; writing-mode: vertical-rl; transform: rotate(180deg); }
 .bottoniera-file,
-.bottoniera-finestra { grid-column: 2; }
-.bottoniera-file,
-.bottoniera-finestra svg { width: calc(var(--larghezza) * var(--scala) * 1px); }
+.bottoniera svg { grid-column: 2; width: calc(var(--larghezza) * var(--scala) * 1px); }
 .bottoniera-file { position: relative; height: 14px; font-size: 12px; line-height: 14px; color: var(--secondario); }
 .bottoniera-file span { position: absolute; transform: translateX(-50%); }
-.bottoniera-finestra { height: 620px; padding-right: 4px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--bordo) transparent; }
-.bottoniera-finestra svg { display: block; height: auto; }
+.bottoniera svg { display: block; height: auto; }
 
 .tasto circle { fill: var(--superficie); stroke: var(--bordo); transition: fill .2s ease; }
 .tasto .incavo { fill: none; stroke: var(--accento); }
@@ -903,10 +901,8 @@ body.gia-navigato .apertura-foto { animation: none; }
   mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
 }
 .stradella-anteprima .tasto:not(.premuto) circle:first-child { fill: var(--fondo); }
-.stradella-anteprima figcaption { max-width: none; margin-top: var(--s2); text-align: center; color: var(--testo); }
 
 @media (max-width: 1000px) {
-  .bottoniera { --scala: .88; }
   .stradella-posizioni,
   .stradella-gruppo { grid-template-columns: minmax(0, 1fr); }
 }
@@ -929,9 +925,5 @@ body.gia-navigato .apertura-foto { animation: none; }
   .stradella-gruppo { display: none; }
   .stradella-menu { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; }
   .stradella-schema .stradella-bassi { justify-content: center; margin-bottom: 10px; }
-  .bottoniera { --scala: .96; justify-content: center; margin-top: 0; }
-  .bottoniera-finestra { height: 344px; padding-right: 0; overflow: hidden; }
-}
-@media (max-width: 359px) {
-  .bottoniera { --scala: .88; }
+  .bottoniera { --scala: .74; justify-content: center; margin-top: 0; }
 }

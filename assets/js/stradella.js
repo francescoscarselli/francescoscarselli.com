@@ -71,7 +71,7 @@ const INIZIALE = leggiAccordo('Cmin7b5');
 const BASSI_INIZIALI = 120;
 const FUORI_ELENCO = '?';
 
-const PASSO = 52;
+const PASSO = 44;
 const RIGA = 45;
 const RAGGIO = 20;
 const MARGINE = 25;
@@ -129,8 +129,6 @@ function creaBottoniera(testi, bassi) {
     }
   }
 
-  const finestra = crea('div', { className: 'bottoniera-finestra' });
-  finestra.append(schema);
   const file = crea('div', { className: 'bottoniera-file', 'aria-hidden': 'true' });
   testi.file.slice(0, quanteFile).forEach((nome, fila) => {
     const voce = crea('span', { textContent: nome });
@@ -142,7 +140,7 @@ function creaBottoniera(testi, bassi) {
     crea('p', { className: 'minuto', textContent: testi.mento }),
     file,
     crea('p', { className: 'bottoniera-mantice minuto', textContent: testi.mantice }),
-    finestra,
+    schema,
     crea('p', { className: 'minuto', textContent: testi.terra }));
   elemento.style.setProperty('--larghezza', larghezza);
 
@@ -151,7 +149,7 @@ function creaBottoniera(testi, bassi) {
     return (Math.min(...altezze) + Math.max(...altezze)) / 2;
   };
 
-  return { bassi, elemento, schema, finestra, tasti, larghezza, altezza: alta, centro };
+  return { bassi, elemento, schema, tasti, larghezza, centro };
 }
 
 function accendi({ bassi, schema, tasti: disegnati }, accordo, { tasti, facoltativo }, sistema, testi) {
@@ -214,18 +212,6 @@ function monta(sezione) {
 
   const posizione = () => posizioni[indice] ?? { tasti: [], note: [], mancanti: [], inPiu: [] };
 
-  function inquadra(dolce) {
-    const { finestra, schema, altezza: alta, centro } = bottoniera;
-    const visibili = tastiInVista(posizione());
-    if (!visibili.length) return;
-    const scala = schema.getBoundingClientRect().height / alta;
-    const fermo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    finestra.scrollTo({
-      top: centro(visibili) * scala - finestra.clientHeight / 2,
-      behavior: dolce && !fermo ? 'smooth' : 'auto'
-    });
-  }
-
   function dipingiEsito() {
     const { tasti, note, mancanti, inPiu, facoltativo } = posizione();
     const voceTasto = (tasto, classe, coda = '') => crea('li', { className: classe },
@@ -252,7 +238,7 @@ function monta(sezione) {
       'aria-pressed': String(numero === indice),
       onclick: () => {
         indice = numero;
-        dipingi(true);
+        dipingi();
         elenco.querySelectorAll('button')[numero].focus();
       }
     })));
@@ -282,11 +268,10 @@ function monta(sezione) {
     });
   }
 
-  function dipingi(dolce) {
+  function dipingi() {
     dipingiEsito();
     accendi(bottoniera, accordo, posizione(), sistema, testi);
     dipingiScelte();
-    inquadra(dolce);
   }
 
   function ricordaIndirizzo() {
@@ -306,7 +291,7 @@ function monta(sezione) {
     scritto = testo;
   }
 
-  function mostra(nuovo, { scrivi = true, dolce = true } = {}) {
+  function mostra(nuovo, { scrivi = true } = {}) {
     clearTimeout(attesaAvviso);
     avviso.hidden = true;
     accordo = nuovo;
@@ -316,7 +301,7 @@ function monta(sezione) {
       compila(scriviAccordo(accordo, sistema));
       radiceScelta = accordo.radice;
     }
-    dipingi(dolce);
+    dipingi();
   }
 
   function segnala(testo) {
@@ -389,14 +374,14 @@ function monta(sezione) {
     tasto.addEventListener('click', () => {
       sistema = tasto.dataset.sistema;
       if (campo.value && leggi(campo.value)) compila(scriviAccordo(accordo, sistema));
-      dipingi(false);
+      dipingi();
     });
   });
 
   quadro.querySelectorAll('[data-bassi]').forEach((tasto) => {
     tasto.addEventListener('click', () => {
       montaBottoniera(Number(tasto.dataset.bassi));
-      mostra(accordo, { scrivi: false, dolce: false });
+      mostra(accordo, { scrivi: false });
       ricordaIndirizzo();
     });
   });
@@ -409,9 +394,9 @@ function monta(sezione) {
 
   const richiesto = indirizzoIniziale.get(parametro);
   const iniziale = richiesto && leggiAccordo(richiesto, { lingua, radice: INIZIALE.radice });
-  if (iniziale) mostra(iniziale, { dolce: false });
+  if (iniziale) mostra(iniziale);
   else {
-    mostra(INIZIALE, { scrivi: false, dolce: false });
+    mostra(INIZIALE, { scrivi: false });
     radiceScelta = accordo.radice;
     if (richiesto) {
       compila(richiesto);
