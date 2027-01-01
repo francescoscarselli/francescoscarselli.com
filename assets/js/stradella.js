@@ -1,11 +1,11 @@
 import {
   BOTTONIERE, INCLINAZIONE, altezza, conSimboli, leggiAccordo,
   nomeAccordo, nomeNota, notaDelTasto, scriviAccordo, trovaPosizioni
-} from './stradella-core.js?v=17b0a452';
+} from './stradella-core.js?v=6477a192';
 
 const TESTI = {
   it: {
-    sistema: 'sillabe',
+    sistema: 'lettere',
     file: ['contr.', 'bassi', 'M', 'm', '7', 'dim'],
     tasto: ['controbasso', 'basso', 'maggiore', 'minore', 'settima', 'diminuita'],
     breve: ['controbasso', 'basso', 'magg', 'min', '7', 'dim'],
@@ -29,7 +29,7 @@ const TESTI = {
     parametroBassi: 'bassi',
     schema: (bassi, nome, tasti) => `Schema dei ${bassi} bassi. Per ${nome} premi: ${tasti}.`,
     nessuna: (bassi) => `Su ${bassi} bassi non c'è una posizione comoda per questo accordo.`,
-    ignoto: (testo) => `Non riconosco «${testo}». Prova a scriverlo come Do min7b5, F#maj7 o Sib13.`
+    ignoto: (testo) => `Non riconosco «${testo}». Prova a scriverlo come Cmin7b5, F#maj7 o Sib13.`
   },
   en: {
     sistema: 'lettere',
@@ -191,6 +191,7 @@ function monta(sezione) {
 
   let bottoniera = null;
   let sistema = testi.sistema;
+  let sistemaSottinteso = testi.sistema;
   let accordo = null;
   let posizioni = [];
   let indice = 0;
@@ -279,7 +280,7 @@ function monta(sezione) {
     attesaIndirizzo = setTimeout(() => {
       if (!sezione.isConnected) return;
       const indirizzo = new URL(location.href);
-      indirizzo.searchParams.set(parametro, scriviAccordo(accordo, 'lettere'));
+      indirizzo.searchParams.set(parametro, scriviAccordo(accordo, sistema));
       if (bottoniera.bassi === BASSI_INIZIALI) indirizzo.searchParams.delete(testi.parametroBassi);
       else indirizzo.searchParams.set(testi.parametroBassi, bottoniera.bassi);
       history.replaceState(history.state, '', indirizzo);
@@ -318,6 +319,7 @@ function monta(sezione) {
     }
     const letto = leggi(testo);
     if (letto) {
+      sistema = (testo.length > 1 && letto.sistema) || sistemaSottinteso;
       mostra(letto, { scrivi: false });
       ricordaIndirizzo();
       return true;
@@ -332,7 +334,10 @@ function monta(sezione) {
     const daCapo = !scritto || testo[0] !== scritto[0];
     const allungato = testo.length > scritto.length;
     scritto = testo;
-    if (daCapo) radiceSottintesa = radiceScelta;
+    if (daCapo) {
+      radiceSottintesa = radiceScelta;
+      sistemaSottinteso = sistema;
+    }
     if (cerca(false) && (daCapo || allungato)) radiceScelta = accordo.radice;
   }
 
@@ -373,8 +378,10 @@ function monta(sezione) {
   modulo.querySelectorAll('[data-sistema]').forEach((tasto) => {
     tasto.addEventListener('click', () => {
       sistema = tasto.dataset.sistema;
+      sistemaSottinteso = sistema;
       if (campo.value && leggi(campo.value)) compila(scriviAccordo(accordo, sistema));
       dipingi();
+      ricordaIndirizzo();
     });
   });
 
@@ -394,7 +401,10 @@ function monta(sezione) {
 
   const richiesto = indirizzoIniziale.get(parametro);
   const iniziale = richiesto && leggiAccordo(richiesto, { lingua, radice: INIZIALE.radice });
-  if (iniziale) mostra(iniziale);
+  if (iniziale) {
+    sistema = iniziale.sistema ?? sistema;
+    mostra(iniziale);
+  }
   else {
     mostra(INIZIALE, { scrivi: false });
     radiceScelta = accordo.radice;

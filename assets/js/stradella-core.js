@@ -101,6 +101,7 @@ function radiciPossibili(testo, lingua) {
       for (let quanti = segni.length; quanti >= 0; quanti -= 1) {
         trovate.push({
           nota: { lettera, alterazione: segni[0] === 'b' ? -quanti : quanti },
+          sistema: nomi === SILLABE ? 'sillabe' : 'lettere',
           coda: coda.slice(quanti)
         });
       }
@@ -277,10 +278,10 @@ function componi(radice, stato, basso) {
 
 function leggiIntero(testo, { lingua, radice }) {
   const conRadice = () => {
-    for (const { nota, coda } of radiciPossibili(testo, lingua)) {
+    for (const { nota, coda, sistema } of radiciPossibili(testo, lingua)) {
       const stato = leggiSuffisso(coda, lingua);
       const accordo = stato && componi(nota, stato, null);
-      if (accordo) return accordo;
+      if (accordo) return { ...accordo, sistema };
     }
     return null;
   };

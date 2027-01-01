@@ -82,6 +82,13 @@ test('una posizione non ripete un\'altra con il suo tasto facoltativo', () => {
   }
 });
 
+test('riconosce se le note sono scritte in lettere o in sillabe', () => {
+  const sistema = (testo) => leggiAccordo(testo, { lingua: 'it', radice: leggi('C', 'en').radice })?.sistema;
+  for (const testo of ['Cm7b5', 'F#maj7', 'Faug', 'Fadd9', 'Dm7/G', 'Bb13']) assert.equal(sistema(testo), 'lettere', testo);
+  for (const testo of ['Do m7b5', 'Dom7', 'Fa#maj7', 'Sib13', 'Re', 'mi7', 'Do/Mi']) assert.equal(sistema(testo), 'sillabe', testo);
+  for (const testo of ['min7b5', 'maj7', 'dim7']) assert.equal(sistema(testo), undefined, testo);
+});
+
 test('il controbasso suona la terza maggiore del basso accanto', () => {
   assert.equal(nomeNota(notaDelTasto({ fila: 0, colonna: 0 }), 'sillabe'), 'Mi');
   assert.equal(nomeNota(notaDelTasto({ fila: 0, colonna: -4 }), 'sillabe'), 'Do');
@@ -169,8 +176,10 @@ test('ogni sigla prodotta si rilegge uguale', () => {
       for (const lingua of ['it', 'en']) {
         const accordo = leggi(radice + tipo, lingua);
         assert.ok(accordo, radice + tipo);
-        assert.deepEqual(leggi(scriviAccordo(accordo, 'lettere'), lingua), accordo, radice + tipo);
-        assert.deepEqual(leggi(scriviAccordo(accordo, 'sillabe'), 'it'), accordo, radice + tipo);
+        for (const sistema of ['lettere', 'sillabe']) {
+          const riletto = leggi(scriviAccordo(accordo, sistema), sistema === 'sillabe' ? 'it' : lingua);
+          assert.deepEqual(riletto, { ...accordo, sistema }, radice + tipo);
+        }
       }
     }
   }
