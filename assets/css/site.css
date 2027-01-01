@@ -735,3 +735,148 @@ body.gia-navigato .apertura-foto { animation: none; }
   .testata-voci { column-gap: 10px; }
   .testata-voci a { font-size: 14px; }
 }
+
+.stradella h1 { font-size: clamp(40px, 6vw, 76px); margin-bottom: var(--s2); }
+.stradella [hidden] { display: none; }
+.stradella button { cursor: pointer; }
+
+.stradella-cerca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s2) var(--s3);
+  margin-top: var(--s4);
+}
+.stradella-cerca label { flex: 1 1 20rem; max-width: 34rem; }
+.stradella-cerca label span { display: block; }
+.stradella-cerca input {
+  width: 100%;
+  padding: 6px 0 8px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--secondario);
+  border-radius: 0;
+  color: var(--testo);
+  font-family: var(--titolo);
+  font-size: var(--t5);
+  font-weight: 300;
+  appearance: none;
+}
+.stradella-cerca input::placeholder { color: var(--secondario); opacity: 1; }
+.stradella-cerca input:focus-visible {
+  outline: 0;
+  border-bottom-color: var(--accento);
+  box-shadow: 0 1px 0 var(--accento);
+}
+.stradella-avviso { margin: var(--s2) 0 0; color: var(--accento); }
+
+.stradella-nomi { display: flex; }
+.stradella-nomi button + button { margin-left: -1px; }
+.stradella-nomi button,
+.stradella-gruppo button,
+.stradella-posizioni button {
+  min-height: 40px;
+  padding: 8px 14px;
+  background: none;
+  border: 1px solid var(--bordo);
+  border-radius: 2px;
+  color: var(--testo);
+  font-family: var(--corrente);
+  font-size: 15px;
+  line-height: 1.3;
+  transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+}
+.stradella button:hover { border-color: var(--accento); position: relative; }
+.stradella button[aria-pressed="true"] {
+  background: var(--testo);
+  border-color: var(--testo);
+  color: var(--fondo);
+}
+
+.stradella-esito { margin-top: var(--s4); }
+.stradella-testo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s1) var(--s4);
+  align-items: end;
+}
+.stradella-tasti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stradella-tasti li { display: flex; align-items: center; gap: 8px; }
+.stradella-tasti li::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accento);
+}
+.stradella-tasti .basso::before { background: var(--testo); }
+.stradella-tasti strong { font-weight: 500; }
+.stradella-note { margin: 0; color: rgba(243, 238, 230, .72); font-size: 15px; }
+
+.bottoniera {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px var(--s2);
+  margin-top: var(--s3);
+  padding-block: var(--s2);
+  border-block: 1px solid var(--bordo);
+}
+.bottoniera p { grid-column: 2; max-width: none; margin: 0; }
+.bottoniera-mantice { text-align: center; }
+.bottoniera-verso { display: flex; justify-content: space-between; }
+.bottoniera-file {
+  position: relative;
+  width: 82px;
+  font-size: var(--t2);
+  line-height: 1;
+  color: var(--secondario);
+}
+.bottoniera-file span { position: absolute; right: 0; transform: translateY(-50%); }
+.bottoniera-finestra { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--bordo) transparent; }
+.bottoniera-finestra svg { display: block; width: 100%; min-width: 800px; height: auto; }
+
+.tasto circle { fill: var(--superficie); stroke: var(--bordo); transition: fill .2s ease; }
+.tasto .incavo { fill: none; stroke: var(--accento); }
+.tasto text { fill: var(--secondario); font-family: var(--corrente); font-size: 15px; }
+.tasto.premuto text { fill: var(--fondo); font-weight: 500; font-size: 16px; }
+.tasto.basso circle:first-child { fill: var(--testo); stroke: var(--testo); }
+.tasto.accordo circle { fill: var(--accento); stroke: var(--accento); }
+
+.stradella-posizioni { margin-top: var(--s2); }
+.stradella-posizioni,
+.stradella-gruppo {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: var(--s1) var(--s2);
+  align-items: baseline;
+}
+.stradella-posizioni > div,
+.stradella-gruppo > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.stradella-scelte { display: grid; gap: var(--s2); margin-top: var(--s4); }
+.stradella-gruppo button { min-width: 48px; padding-inline: 11px; }
+
+@media (max-width: 720px) {
+  .stradella-cerca { position: relative; margin-top: var(--s3); }
+  .stradella-cerca input { padding-right: 150px; font-size: 23px; }
+  .stradella-nomi { position: absolute; right: 0; bottom: 8px; }
+  .stradella-nomi button { padding-inline: 10px; font-size: var(--t2); }
+  .stradella-esito { margin-top: var(--s3); }
+  .stradella-testo { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .stradella-tasti { margin-top: 10px; }
+  .bottoniera { column-gap: 10px; margin-top: var(--s2); }
+  .bottoniera-file { width: 64px; font-size: 12px; }
+  .bottoniera-finestra svg { min-width: 860px; }
+  .stradella-posizioni,
+  .stradella-gruppo { grid-template-columns: minmax(0, 1fr); }
+  .stradella-gruppo button { flex: 1 0 auto; }
+}
+@media (max-width: 359px) {
+  .bottoniera-finestra svg { min-width: 640px; }
+}

@@ -1,0 +1,210 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  FILE, PRIMA_COLONNA, ULTIMA_COLONNA, altezza, leggiAccordo, nomeAccordo, nomeNota,
+  notaDelGrado, notaDelTasto, scriviAccordo, suoniDelTasto, trovaPosizioni
+} from '../assets/js/stradella-core.js';
+
+const SIGLE = { controbasso: 'cb', basso: '', maggiore: 'M', minore: 'm', settima: '7', diminuito: 'dim' };
+const TIPI = [
+  '', '6', '6/9', 'maj7', 'maj9', 'maj7#11', 'maj7#5', 'add9',
+  'min', 'min6', 'min7', 'min9', 'min11', 'min7b5', 'min(maj7)',
+  '7', '9', '13', '7b9', '7#9', '7b5', '7#5', '7#11', '13b9', '7b9b13', '7alt',
+  'dim7', 'aug', 'sus4', '7sus4', '9sus4'
+];
+const RADICI = [
+  'C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B', 'Cb'
+];
+
+const leggi = (testo, lingua = 'it', radice = null) => leggiAccordo(testo, { lingua, radice });
+const nome = (testo, lingua, radice) => {
+  const accordo = leggi(testo, lingua, radice);
+  return accordo && scriviAccordo(accordo, 'lettere');
+};
+const combinazione = ({ tasti }) => tasti
+  .map((tasto) => nomeNota(notaDelTasto(tasto), 'lettere') + SIGLE[FILE[tasto.fila].id])
+  .join(' ');
+const combinazioni = (testo, opzioni) => trovaPosizioni(leggi(testo, 'en'), opzioni).map(combinazione);
+
+test('la bottoniera ha venti colonne, dal Si doppio bemolle al La diesis', () => {
+  assert.equal(ULTIMA_COLONNA - PRIMA_COLONNA + 1, 20);
+  assert.equal(nomeNota(notaDelTasto({ fila: 1, colonna: PRIMA_COLONNA }), 'sillabe'), 'Si♭♭');
+  assert.equal(nomeNota(notaDelTasto({ fila: 1, colonna: 0 }), 'sillabe'), 'Do');
+  assert.equal(nomeNota(notaDelTasto({ fila: 1, colonna: ULTIMA_COLONNA }), 'sillabe'), 'La♯');
+});
+
+test('il controbasso suona la terza maggiore del basso accanto', () => {
+  assert.equal(nomeNota(notaDelTasto({ fila: 0, colonna: 0 }), 'sillabe'), 'Mi');
+  assert.equal(nomeNota(notaDelTasto({ fila: 0, colonna: -4 }), 'sillabe'), 'Do');
+  for (let colonna = PRIMA_COLONNA; colonna <= ULTIMA_COLONNA; colonna += 1) {
+    const tasto = { fila: 0, colonna };
+    assert.deepEqual(suoniDelTasto(tasto), [altezza(notaDelTasto(tasto))]);
+  }
+});
+
+test('settima e diminuito suonano tre note, senza la quinta', () => {
+  assert.deepEqual(suoniDelTasto({ fila: 4, colonna: 0 }), [0, 4, 10]);
+  assert.deepEqual(suoniDelTasto({ fila: 5, colonna: 0 }), [0, 3, 9]);
+});
+
+test('il semidiminuito si riconosce comunque venga scritto', () => {
+  const scritture = [
+    'Cm7b5', 'Cmin7b5', 'C min7b5', 'c min7(b5)', 'C-7b5', 'C-7-5', 'Cm7♭5', 'Cø', 'Cø7', 'Chalfdim',
+    'Dom7b5', 'Do min7b5', 'do minore 7 b5', 'Do semidiminuito', 'DO m7/5-'
+  ];
+  for (const scritto of scritture) assert.equal(nome(scritto), 'Cmin7b5', scritto);
+});
+
+test('senza nota iniziale vale la radice già scelta', () => {
+  const sol = { lettera: 4, alterazione: 0 };
+  assert.equal(nome('min7b5', 'it', sol), 'Gmin7b5');
+  assert.equal(nome('maj7', 'it', sol), 'Gmaj7');
+  assert.equal(nome('dim', 'it', sol), 'Gdim7');
+  assert.equal(nome('add9', 'it', sol), 'Gadd9');
+  assert.equal(nome('min7b5'), null);
+});
+
+test('nomi italiani e lettere non si confondono', () => {
+  const attesi = {
+    'Fa7': 'F7', 'Fadd9': 'Fadd9', 'Faug': 'Faug', 'Falt': 'F7alt', 'Sim7': 'Bmin7', 'Sib7': 'Bb7',
+    'Si b5': 'B(b5)', 'Mi bemolle maj7': 'Ebmaj7', 'Solb': 'Gb', 'Fa diesis m7': 'F#min7',
+    'Si b7': 'Bb7', 'Mi b9': 'Eb9', 'C(b9)': 'C(b9)', 'La minore': 'Amin', 'Mi7': 'E7', 'Re-7': 'Dmin7', 'Bbm7': 'Bbmin7', 'Dob': 'Cb', 'Ddim': 'Ddim7'
+  };
+  for (const [scritto, atteso] of Object.entries(attesi)) assert.equal(nome(scritto), atteso, scritto);
+});
+
+test('maiuscola e minuscola distinguono maj7 da min7', () => {
+  assert.equal(nome('CM7'), 'Cmaj7');
+  assert.equal(nome('Cm7'), 'Cmin7');
+  assert.equal(nome('CΔ7'), 'Cmaj7');
+  assert.equal(nome('CmM7'), 'Cmin(maj7)');
+  assert.equal(nome('Do settima maggiore'), 'Cmaj7');
+});
+
+test('la stessa scrittura cambia senso con la lingua solo dove serve', () => {
+  const fa = { lettera: 3, alterazione: 0 };
+  assert.equal(nome('Dom7', 'it', fa), 'Cmin7');
+  assert.equal(nome('dom7', 'en', fa), 'F7');
+  assert.equal(nome('Do7', 'it'), 'C7');
+  assert.equal(nome('Do7', 'en'), 'Ddim7');
+  assert.equal(nome('C7+', 'it'), 'Cmaj7');
+  assert.equal(nome('C7+', 'en'), 'C7#5');
+});
+
+test('alterazioni ed estensioni', () => {
+  const attesi = {
+    'C7/9': 'C7add9', 'C7/9-': 'C7b9', 'C7+5': 'C7#5', 'C7#5#9': 'C7#5#9', 'C7(b9,#11)': 'C7b9#11',
+    'C13b9': 'C13b9', 'C6/9': 'C6/9', 'C69': 'C6/9', 'Csus': 'Csus4', 'C9sus4': 'C9sus4', 'C+': 'Caug',
+    'Calt': 'C7alt', 'C7alt': 'C7alt', 'Cmaj9#11': 'Cmaj9#11'
+  };
+  for (const [scritto, atteso] of Object.entries(attesi)) assert.equal(nome(scritto), atteso, scritto);
+});
+
+test('accordi con il basso diverso', () => {
+  assert.equal(nome('Dm7/G'), 'Dmin7/G');
+  assert.equal(nome('Do/Mi'), 'C/E');
+  assert.equal(nome('C/C'), 'C');
+  assert.deepEqual(combinazioni('C/E')[0], 'Ecb CM');
+  assert.ok(combinazioni('Dm7/G').every((voce) => /^G(cb)? /.test(voce)));
+});
+
+test('quello che non è un accordo viene rifiutato', () => {
+  for (const scritto of ['', '   ', 'ciao', 'H7', 'C7xyz', 'Cm7b', 'Cdimmaj7', '/', null]) {
+    assert.equal(leggi(scritto), null, String(scritto));
+  }
+});
+
+test('ogni sigla prodotta si rilegge uguale', () => {
+  for (const radice of RADICI) {
+    for (const tipo of TIPI) {
+      for (const lingua of ['it', 'en']) {
+        const accordo = leggi(radice + tipo, lingua);
+        assert.ok(accordo, radice + tipo);
+        assert.deepEqual(leggi(scriviAccordo(accordo, 'lettere'), lingua), accordo, radice + tipo);
+        assert.deepEqual(leggi(scriviAccordo(accordo, 'sillabe'), 'it'), accordo, radice + tipo);
+      }
+    }
+  }
+});
+
+test('le note si scrivono con la lettera giusta', () => {
+  const scrivi = (radice, grado) => nomeNota(notaDelGrado(leggi(radice).radice, grado), 'lettere');
+  assert.equal(scrivi('C', 'b5'), 'G♭');
+  assert.equal(scrivi('F#', '3'), 'A♯');
+  assert.equal(scrivi('Db', 'b3'), 'F♭');
+  assert.equal(scrivi('C', 'bb7'), 'B♭♭');
+  assert.equal(scrivi('B', '#5'), 'F♯♯');
+  assert.equal(nomeAccordo(leggi('Cm7b5'), 'sillabe'), 'Do min7♭5');
+});
+
+test('la prima posizione è quella che ci si aspetta', () => {
+  const attese = {
+    'C': 'C CM', 'Cm': 'C Cm', 'C7': 'C C7', 'Cdim7': 'C Cdim',
+    'Cm7': 'C E♭M', 'Cm7b5': 'C E♭m', 'Cmaj7': 'C Em', 'Cmaj7#5': 'C EM',
+    'Cm9': 'C Cm Gm', 'Cm11': 'C Cm B♭M', 'Cm6': 'C Cm Cdim', 'C6': 'C CM Am',
+    'C9': 'C C7 Gm', 'C7b9': 'C C7 B♭dim', 'C7#9': 'C Cm C7', 'C13b9': 'C C7 AM',
+    'C7#5#9': 'C C7 A♭M', 'Cmaj9': 'C CM GM', 'C9sus4': 'C B♭M', 'Csus4': 'C F G'
+  };
+  for (const [accordo, attesa] of Object.entries(attese)) {
+    const [prima] = combinazioni(accordo);
+    assert.equal(prima.split(' ').sort().join(' '), attesa.split(' ').sort().join(' '), accordo);
+  }
+});
+
+test('si ritrovano le combinazioni pubblicate da Stephen Keen', () => {
+  const pubblicate = {
+    'C7': ['C Gdim', 'C C7'],
+    'Cm7': ['C E♭M'],
+    'Cmaj7': ['C Em'],
+    'C9': ['C CM Gm', 'C C7 Gm', 'C Gm Gdim'],
+    'C6': ['C CM Am'],
+    'Cm9': ['C E♭M Gm', 'C Cm Gm'],
+    'Cmaj9': ['C GM Em', 'C CM GM'],
+    'Cm6': ['C Cdim Cm'],
+    'Cm7b5': ['C E♭m'],
+    'C6/9': ['C GM Am'],
+    'Cdim7': ['Ccb G♭dim'],
+    'Cm11': ['C Cm B♭M', 'C E♭M B♭M'],
+    'C11': ['C B♭M'],
+    'C13': ['C C7 Am', 'C Gm Am'],
+    'C7#9': ['C C7 E♭M', 'C C7 Cm'],
+    'C7b9': ['C C7 B♭dim', 'C CM B♭dim'],
+    'C13b9': ['C C7 AM'],
+    'Cmaj7#5': ['C EM'],
+    'Cm(maj7)': ['C Cm GM']
+  };
+  const ordinata = (voce) => voce.split(' ').sort().join(' ');
+  for (const [accordo, attese] of Object.entries(pubblicate)) {
+    const trovate = combinazioni(accordo, { quante: 40, scarto: 8 }).map(ordinata);
+    for (const attesa of attese) assert.ok(trovate.includes(ordinata(attesa)), `${accordo}: ${attesa}`);
+  }
+});
+
+test('ogni accordo in ogni tonalità suona le note giuste e nessuna estranea', () => {
+  for (const radice of RADICI) {
+    for (const tipo of TIPI) {
+      const accordo = leggi(radice + tipo, 'en');
+      const posizioni = trovaPosizioni(accordo);
+      assert.ok(posizioni.length, `${radice}${tipo} senza posizioni`);
+      const suono = (grado) => altezza(notaDelGrado(accordo.radice, grado));
+      for (const { tasti, note, mancanti, inPiu } of posizioni) {
+        const reali = new Set(tasti.flatMap(suoniDelTasto));
+        const dichiarate = new Set([...note, ...inPiu].map(({ nota }) => altezza(nota)));
+        assert.deepEqual([...reali].sort(), [...dichiarate].sort(), radice + tipo);
+        assert.ok(accordo.obbligatori.every((grado) => reali.has(suono(grado))), radice + tipo);
+        assert.ok(mancanti.every(({ nota }) => !reali.has(altezza(nota))), radice + tipo);
+        assert.equal(suoniDelTasto(tasti[0])[0], altezza(accordo.radice), radice + tipo);
+        assert.ok(tasti.length <= 4);
+        assert.equal(new Set(tasti.map((t) => `${t.fila}/${t.colonna}`)).size, tasti.length);
+        assert.ok(tasti.every((t) => t.colonna >= PRIMA_COLONNA && t.colonna <= ULTIMA_COLONNA));
+      }
+    }
+  }
+});
+
+test('se la prima posizione aggiunge una nota ne compare anche una esatta', () => {
+  for (const tipo of TIPI) {
+    const posizioni = trovaPosizioni(leggi(`C${tipo}`, 'en'));
+    assert.ok(posizioni.some(({ inPiu }) => !inPiu.length), tipo);
+  }
+});

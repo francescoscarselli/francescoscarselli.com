@@ -58,6 +58,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://francescoscarselli.com/video"/>
   </url>
   <url>
+    <loc>https://francescoscarselli.com/bassi-stradella</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://francescoscarselli.com/bassi-stradella"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://francescoscarselli.com/en/stradella-bass"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://francescoscarselli.com/bassi-stradella"/>
+  </url>
+  <url>
+    <loc>https://francescoscarselli.com/en/stradella-bass</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://francescoscarselli.com/bassi-stradella"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://francescoscarselli.com/en/stradella-bass"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://francescoscarselli.com/bassi-stradella"/>
+  </url>
+  <url>
     <loc>https://francescoscarselli.com/privacy</loc>
     <lastmod>2026-09-16</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://francescoscarselli.com/privacy"/>
