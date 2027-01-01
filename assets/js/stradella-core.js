@@ -238,7 +238,7 @@ function gradiDelloStato(stato) {
   else if (!undicesimaDominante) obbligatori.push(stato.minore ? 'b3' : '3');
 
   if (stato.quinte.size) obbligatori.push(...stato.quinte);
-  else if (stato.settima || (stato.sesta && haNona)) facoltativi.push('5');
+  else if (stato.settima || (stato.sesta && (haNona || !stato.minore))) facoltativi.push('5');
   else obbligatori.push('5');
 
   if (stato.sesta) obbligatori.push('6');
@@ -381,6 +381,7 @@ function prodotto(liste) {
   );
 }
 
+const ABITUALI = { 13: [['1', 4], ['13', 3]] };
 const TASTI_AGGIUNTI = 3;
 const APERTURA_MASSIMA = 6;
 const SCARTO_MASSIMO = 2.5;
@@ -411,7 +412,7 @@ export function trovaPosizioni(accordo, { bassi = 120, quante = 4, scarto = SCAR
       if (suoni.every((nota) => consentiti.has(nota))) {
         const propria = dominante && fila === 4 && suono === altezza(accordo.radice);
         const posti = colonnePer(suono, fila, bottoniera);
-        pezzi.push({ suoni, posti, bassoAggiunto: false, propria });
+        pezzi.push({ suono, fila, suoni, posti, bassoAggiunto: false, propria });
       }
     }
   }
@@ -423,6 +424,11 @@ export function trovaPosizioni(accordo, { bassi = 120, quante = 4, scarto = SCAR
       bassoAggiunto: true
     });
   }
+
+  const abituali = ABITUALI[accordo.suffisso];
+  const abituale = (scelta) => abituali?.length === scelta.length && abituali.every(
+    ([grado, fila]) => scelta.some((pezzo) => pezzo.fila === fila && pezzo.suono === altezzaGrado(grado))
+  );
 
   const colonnaScritta = quintaDi(notaBasso);
   const posizioni = [];
@@ -464,6 +470,9 @@ export function trovaPosizioni(accordo, { bassi = 120, quante = 4, scarto = SCAR
   }
 
   posizioni.sort((a, b) => a.costo - b.costo);
+  const soglia = posizioni[0]?.costo + scarto;
+  const preferita = posizioni.findIndex(({ scelta }) => abituale(scelta));
+  if (preferita > 0) posizioni.unshift(...posizioni.splice(preferita, 1));
   const completa = ({ tasti, suoni, scelta }) => {
     if (scelta.length >= TASTI_AGGIUNTI) return null;
     const accordi = scelta.filter((pezzo) => !pezzo.bassoAggiunto);
@@ -488,7 +497,7 @@ export function trovaPosizioni(accordo, { bassi = 120, quante = 4, scarto = SCAR
   const scelte = [];
   const completate = new Set();
   for (const posizione of posizioni) {
-    if (scelte.length === quante || posizione.costo > posizioni[0].costo + scarto) break;
+    if (scelte.length === quante || (scelte.length && posizione.costo > soglia)) break;
     if (!completate.has(impronta(posizione.tasti))) {
       const completamento = completa(posizione);
       if (completamento) completate.add(impronta([...posizione.tasti, completamento.tasto]));

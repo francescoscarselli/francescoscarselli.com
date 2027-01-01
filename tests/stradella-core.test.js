@@ -63,11 +63,24 @@ test('il tasto facoltativo completa gli accordi a quattro voci', () => {
   };
   const attesi = {
     'Cm7b5': 'E♭dim', 'Cmaj7': 'CM', 'Cm7': 'Cm', 'C7': 'CM', 'Cdim7': 'E♭dim', 'C7b5': null,
-    'C': null, 'Cm': null, 'C6': null, 'Cm6': null, 'Cm9': null, 'C9': null, 'Cmaj9': null, 'C7b9': null
+    'C': null, 'Cm': null, 'C6': 'CM', 'C13': 'Gm', 'Cm6': null, 'Cm9': null, 'C9': null, 'Cmaj9': null, 'C7b9': null
   };
   for (const [accordo, atteso] of Object.entries(attesi)) assert.equal(facoltativo(accordo), atteso, accordo);
   assert.equal(facoltativo('Cm7b5', { bassi: 96 }), 'E♭dim');
   assert.equal(facoltativo('Cm7b5', { bassi: 80 }), null);
+});
+
+test('sesta e tredicesima si prendono allo stesso modo in tutte le tonalità', () => {
+  for (const radice of RADICI) {
+    for (const bassi of [120, 96, 80]) {
+      const file = (tipo) => {
+        const [{ tasti, facoltativo }] = trovaPosizioni(leggi(radice + tipo, 'en'), { bassi });
+        return [tasti.slice(1).map(({ fila }) => fila).join(), facoltativo?.tasto.fila];
+      };
+      assert.deepEqual(file('6'), ['3', 2], `${radice}6 su ${bassi}`);
+      assert.deepEqual(file('13'), ['3,4', 3], `${radice}13 su ${bassi}`);
+    }
+  }
 });
 
 test('una posizione non ripete un\'altra con il suo tasto facoltativo', () => {
@@ -219,7 +232,7 @@ test('la prima posizione è quella che ci si aspetta', () => {
   const attese = {
     'C': 'C CM', 'Cm': 'C Cm', 'C7': 'C C7', 'Cdim7': 'C Cdim',
     'Cm7': 'C E♭M', 'Cm7b5': 'C E♭m', 'Cmaj7': 'C Em', 'Cmaj7#5': 'C EM',
-    'Cm9': 'C Cm Gm', 'Cm11': 'C Cm B♭M', 'Cm6': 'C Cm Cdim', 'C6': 'C CM Am',
+    'Cm9': 'C Cm Gm', 'Cm11': 'C Cm B♭M', 'Cm6': 'C Cm Cdim', 'C6': 'C Am', 'C13': 'C C7 Am',
     'C9': 'C C7 Gm', 'C7b9': 'C C7 B♭dim', 'C7#9': 'C Cm C7', 'C13b9': 'C C7 AM',
     'C7#5#9': 'C C7 A♭M', 'Cmaj9': 'C CM GM', 'C9sus4': 'C B♭M', 'Csus4': 'C F G'
   };
@@ -253,7 +266,10 @@ test('si ritrovano le combinazioni pubblicate da Stephen Keen', () => {
   };
   const ordinata = (voce) => voce.split(' ').sort().join(' ');
   for (const [accordo, attese] of Object.entries(pubblicate)) {
-    const trovate = combinazioni(accordo, { quante: 40, scarto: 8 }).map(ordinata);
+    const trovate = trovaPosizioni(leggi(accordo), { quante: 40, scarto: 8 }).flatMap(({ tasti, facoltativo }) => [
+      combinazione({ tasti }),
+      ...(facoltativo ? [combinazione({ tasti: [...tasti, facoltativo.tasto] })] : [])
+    ]).map(ordinata);
     for (const attesa of attese) assert.ok(trovate.includes(ordinata(attesa)), `${accordo}: ${attesa}`);
   }
 });

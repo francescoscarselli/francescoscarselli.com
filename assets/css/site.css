@@ -737,7 +737,7 @@ body.gia-navigato .apertura-foto { animation: none; }
 }
 
 .testata-menu { position: relative; padding-right: var(--s3); border-right: 1px solid var(--bordo); }
-.testata-voci { padding-right: 0; border-right: 0; }
+.testata:has(.testata-menu) .testata-voci { padding-right: 0; border-right: 0; }
 .testata-menu summary {
   display: flex;
   align-items: center;
@@ -783,20 +783,20 @@ body.gia-navigato .apertura-foto { animation: none; }
 .testata-menu > a:hover { color: var(--accento); border-color: var(--accento); }
 .testata-menu > a span { display: block; margin-top: 2px; font-weight: 400; }
 @media (max-width: 900px) {
-  .testata, .testata-voci { gap: var(--s2); }
+  .testata:has(.testata-menu), .testata:has(.testata-menu) .testata-voci { gap: var(--s2); }
   .testata-menu { padding-right: var(--s2); }
 }
 @media (max-width: 760px) {
-  .testata { flex-wrap: wrap; padding-block: var(--s2); }
-  .testata-voci { order: 3; width: 100%; justify-content: space-between; }
+  .testata:has(.testata-menu) { flex-wrap: wrap; padding-block: var(--s2); }
+  .testata:has(.testata-menu) .testata-voci { order: 3; width: 100%; justify-content: space-between; }
   .testata-menu { padding-right: 0; border-right: 0; }
 }
 @media (max-width: 440px) {
-  .testata-voci { column-gap: 10px; }
+  .testata:has(.testata-menu) .testata-voci { column-gap: 10px; }
   .testata-menu summary { font-size: 14px; }
 }
 @media (max-width: 350px) {
-  .testata { column-gap: 10px; }
+  .testata:has(.testata-menu) { column-gap: 10px; }
 }
 
 .stradella h1 { font-size: clamp(40px, 5vw, 64px); margin-bottom: var(--s2); }

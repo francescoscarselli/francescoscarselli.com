@@ -1,7 +1,7 @@
 import {
   BOTTONIERE, INCLINAZIONE, altezza, conSimboli, leggiAccordo,
   nomeAccordo, nomeNota, notaDelTasto, scriviAccordo, trovaPosizioni, vociDeiPassi
-} from './stradella-core.js?v=0b569d8e';
+} from './stradella-core.js?v=161d03d0';
 import { ferma, suona } from './stradella-suono.js?v=dbe76927';
 
 const TESTI = {
