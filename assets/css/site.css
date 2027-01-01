@@ -736,31 +736,67 @@ body.gia-navigato .apertura-foto { animation: none; }
   .testata-voci a { font-size: 14px; }
 }
 
-.testata-strumento {
-  color: var(--accento);
+.testata-menu { position: relative; padding-right: var(--s3); border-right: 1px solid var(--bordo); }
+.testata-voci { padding-right: 0; border-right: 0; }
+.testata-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--testo);
+  font-size: 15px;
+  font-weight: 500;
+  list-style: none;
+  text-shadow: 0 1px 10px rgba(18, 16, 15, .9);
+  cursor: pointer;
+  transition: color .18s ease;
+}
+.testata-menu summary::-webkit-details-marker { display: none; }
+.testata-menu summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .18s ease;
+}
+.testata-menu[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.testata-menu summary:hover,
+.testata-menu[open] summary { color: var(--accento); }
+.testata-menu > a {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  z-index: 20;
+  width: max-content;
+  padding: 14px 18px;
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: 2px;
+  box-shadow: 0 10px 30px rgba(18, 16, 15, .6);
+  color: var(--testo);
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
-  text-shadow: 0 1px 10px rgba(18, 16, 15, .9);
-  white-space: nowrap;
-  transition: color .18s ease;
+  transition: color .18s ease, border-color .18s ease;
 }
-.testata-strumento:hover { color: var(--testo); }
+.testata-menu > a:hover { color: var(--accento); border-color: var(--accento); }
+.testata-menu > a span { display: block; margin-top: 2px; font-weight: 400; }
 @media (max-width: 900px) {
   .testata, .testata-voci { gap: var(--s2); }
-  .testata-strumento span { display: none; }
+  .testata-menu { padding-right: var(--s2); }
 }
 @media (max-width: 760px) {
   .testata { flex-wrap: wrap; padding-block: var(--s2); }
-  .testata-voci { order: 3; width: 100%; justify-content: space-between; padding-right: 0; border-right: 0; }
-  .testata-strumento span { display: inline; }
+  .testata-voci { order: 3; width: 100%; justify-content: space-between; }
+  .testata-menu { padding-right: 0; border-right: 0; }
 }
 @media (max-width: 440px) {
   .testata-voci { column-gap: 10px; }
-  .testata-strumento { font-size: 14px; }
+  .testata-menu summary { font-size: 14px; }
 }
-@media (max-width: 374px) {
-  .testata-strumento span { display: none; }
+@media (max-width: 350px) {
+  .testata { column-gap: 10px; }
 }
 
 .stradella h1 { font-size: clamp(40px, 5vw, 64px); margin-bottom: var(--s2); }

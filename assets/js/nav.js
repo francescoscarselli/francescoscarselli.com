@@ -114,6 +114,21 @@ function scorriVerso(selettore) {
   return true;
 }
 
+function chiudiMenu() {
+  const menu = document.querySelector('.testata-menu[open]');
+  if (!menu) return;
+  const dentro = menu.contains(document.activeElement);
+  menu.open = false;
+  if (dentro) menu.querySelector('summary').focus();
+}
+
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.testata-menu')) chiudiMenu();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') chiudiMenu();
+});
+
 document.addEventListener('click', (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
   const link = event.target.closest('a');
