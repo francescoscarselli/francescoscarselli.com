@@ -1,7 +1,8 @@
 import {
   BOTTONIERE, INCLINAZIONE, altezza, conSimboli, leggiAccordo,
-  nomeAccordo, nomeNota, notaDelTasto, scriviAccordo, trovaPosizioni
-} from './stradella-core.js?v=6477a192';
+  nomeAccordo, nomeNota, notaDelTasto, scriviAccordo, trovaPosizioni, vociDeiPassi
+} from './stradella-core.js?v=0b569d8e';
+import { ferma, suona } from './stradella-suono.js?v=dbe76927';
 
 const TESTI = {
   it: {
@@ -12,6 +13,8 @@ const TESTI = {
     suona: 'Suonano',
     manca: 'Manca',
     inPiu: 'In più',
+    ascolta: 'Ascolta',
+    ferma: 'Ferma',
     facoltativo: (fila) => (fila < 4 ? 'facoltativo' : 'facoltativa'),
     completa: (aggiunge, ripete) => `Il tasto facoltativo ${[
       aggiunge && `aggiunge ${aggiunge}`, ripete && `raddoppia ${ripete}`
@@ -39,6 +42,8 @@ const TESTI = {
     suona: 'Sounding',
     manca: 'Missing',
     inPiu: 'Added',
+    ascolta: 'Listen',
+    ferma: 'Stop',
     facoltativo: () => 'optional',
     completa: (aggiunge, ripete) => `The optional button ${[
       aggiunge && `adds ${aggiunge}`, ripete && `doubles ${ripete}`
@@ -69,6 +74,8 @@ const TIPI = [
 ];
 const INIZIALE = leggiAccordo('Cmin7b5');
 const BASSI_INIZIALI = 120;
+const ENTRATE = [0, .45, 1.7];
+const TENUTA = 1.9;
 const FUORI_ELENCO = '?';
 
 const PASSO = 44;
@@ -187,6 +194,7 @@ function monta(sezione) {
   const quadro = sezione.querySelector('.stradella-schema');
   const esito = sezione.querySelector('.stradella-esito');
   const scelte = sezione.querySelector('.stradella-scelte');
+  const ascolto = quadro.querySelector('.stradella-ascolta');
   const indirizzoIniziale = new URLSearchParams(location.search);
 
   let bottoniera = null;
@@ -200,6 +208,8 @@ function monta(sezione) {
   let radiceSottintesa = null;
   let attesaAvviso = 0;
   let attesaIndirizzo = 0;
+  let inAscolto = false;
+  let attese = [];
 
   const leggi = (testo) => leggiAccordo(testo, { lingua, radice: radiceSottintesa });
   const nomeTasto = (tasto) => nomeDelTasto(tasto, sistema);
@@ -238,6 +248,7 @@ function monta(sezione) {
         .map((tasto) => `${nomeTasto(tasto)} ${testi.breve[tasto.fila]}`).join(' + '),
       'aria-pressed': String(numero === indice),
       onclick: () => {
+        zittisci();
         indice = numero;
         dipingi();
         elenco.querySelectorAll('button')[numero].focus();
@@ -269,6 +280,50 @@ function monta(sezione) {
     });
   }
 
+  function segnaAscolto(acceso) {
+    inAscolto = acceso;
+    const nome = acceso ? testi.ferma : testi.ascolta;
+    ascolto.classList.toggle('in-ascolto', acceso);
+    ascolto.setAttribute('aria-label', nome);
+    ascolto.querySelector('span').textContent = nome;
+  }
+
+  function zittisci() {
+    if (!inAscolto) return;
+    ferma();
+    attese.forEach(clearTimeout);
+    attese = [];
+    bottoniera.tasti.forEach(({ gruppo }) => gruppo.classList.remove('suona'));
+    segnaAscolto(false);
+  }
+
+  function ascolta() {
+    if (inAscolto) {
+      zittisci();
+      return;
+    }
+    const { tasti, facoltativo } = posizione();
+    const passi = [
+      tasti.filter(({ fila }) => fila < 2),
+      tasti.filter(({ fila }) => fila > 1),
+      facoltativo ? [facoltativo.tasto] : []
+    ].map((premuti, numero) => ({ tasti: premuti, dopo: ENTRATE[numero] }))
+      .filter(({ tasti: premuti }) => premuti.length);
+    if (!passi.length) return;
+
+    document.querySelector('.barra:not(.in-pausa):not(.in-uscita) .barra-play')?.click();
+    const durata = passi[passi.length - 1].dopo + TENUTA;
+    suona(vociDeiPassi(passi), durata);
+    segnaAscolto(true);
+    const illumina = (premuti) => premuti.forEach(({ fila, colonna }) => {
+      bottoniera.tasti.get(`${fila}/${colonna}`).gruppo.classList.add('suona');
+    });
+    attese = [
+      ...passi.map(({ tasti: premuti, dopo }) => setTimeout(illumina, dopo * 1000, premuti)),
+      setTimeout(zittisci, durata * 1000 + 250)
+    ];
+  }
+
   function dipingi() {
     dipingiEsito();
     accendi(bottoniera, accordo, posizione(), sistema, testi);
@@ -293,6 +348,7 @@ function monta(sezione) {
   }
 
   function mostra(nuovo, { scrivi = true } = {}) {
+    zittisci();
     clearTimeout(attesaAvviso);
     avviso.hidden = true;
     accordo = nuovo;
@@ -370,6 +426,7 @@ function monta(sezione) {
     }))))
   );
 
+  ascolto.addEventListener('click', ascolta);
   modulo.addEventListener('submit', (event) => {
     event.preventDefault();
     cerca(true);
@@ -377,6 +434,7 @@ function monta(sezione) {
   campo.addEventListener('input', digita);
   modulo.querySelectorAll('[data-sistema]').forEach((tasto) => {
     tasto.addEventListener('click', () => {
+      zittisci();
       sistema = tasto.dataset.sistema;
       sistemaSottinteso = sistema;
       if (campo.value && leggi(campo.value)) compila(scriviAccordo(accordo, sistema));
@@ -387,6 +445,7 @@ function monta(sezione) {
 
   quadro.querySelectorAll('[data-bassi]').forEach((tasto) => {
     tasto.addEventListener('click', () => {
+      zittisci();
       montaBottoniera(Number(tasto.dataset.bassi));
       mostra(accordo, { scrivi: false });
       ricordaIndirizzo();
@@ -395,6 +454,7 @@ function monta(sezione) {
 
   const bassiRichiesti = Number(indirizzoIniziale.get(testi.parametroBassi));
   montaBottoniera(BOTTONIERE[bassiRichiesti] ? bassiRichiesti : BASSI_INIZIALI);
+  segnaAscolto(false);
   quadro.hidden = false;
   esito.hidden = false;
   scelte.hidden = false;
@@ -416,6 +476,7 @@ function monta(sezione) {
 }
 
 function prepara() {
+  ferma();
   document.querySelectorAll('.stradella-anteprima:not(:has(svg))').forEach(montaAnteprima);
 
   const sezione = document.querySelector('.stradella');

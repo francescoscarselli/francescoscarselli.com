@@ -736,6 +736,33 @@ body.gia-navigato .apertura-foto { animation: none; }
   .testata-voci a { font-size: 14px; }
 }
 
+.testata-strumento {
+  color: var(--accento);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  text-shadow: 0 1px 10px rgba(18, 16, 15, .9);
+  white-space: nowrap;
+  transition: color .18s ease;
+}
+.testata-strumento:hover { color: var(--testo); }
+@media (max-width: 900px) {
+  .testata, .testata-voci { gap: var(--s2); }
+  .testata-strumento span { display: none; }
+}
+@media (max-width: 760px) {
+  .testata { flex-wrap: wrap; padding-block: var(--s2); }
+  .testata-voci { order: 3; width: 100%; justify-content: space-between; padding-right: 0; border-right: 0; }
+  .testata-strumento span { display: inline; }
+}
+@media (max-width: 440px) {
+  .testata-voci { column-gap: 10px; }
+  .testata-strumento { font-size: 14px; }
+}
+@media (max-width: 374px) {
+  .testata-strumento span { display: none; }
+}
+
 .stradella h1 { font-size: clamp(40px, 5vw, 64px); margin-bottom: var(--s2); }
 .sezione.stradella { padding-top: var(--s4); }
 .stradella-scelta > p { text-wrap: balance; }
@@ -745,7 +772,7 @@ body.gia-navigato .apertura-foto { animation: none; }
   gap: var(--s3) calc(var(--s4) + 24px);
 }
 .stradella-scelta { grid-area: scelta; }
-.stradella-schema { grid-area: schema; }
+.stradella-schema { grid-area: schema; display: flex; flex-direction: column; }
 .stradella-esito { grid-area: esito; }
 .stradella-legenda { grid-area: legenda; padding-top: var(--s3); border-top: 1px solid var(--bordo); }
 .stradella-legenda h2 { margin: 0 0 10px; font-size: 24px; }
@@ -853,11 +880,34 @@ body.gia-navigato .apertura-foto { animation: none; }
 .tasto circle { fill: var(--superficie); stroke: var(--bordo); transition: fill .2s ease; }
 .tasto .incavo { fill: none; stroke: var(--accento); }
 .tasto text { fill: var(--secondario); font-family: var(--corrente); font-size: 16px; }
+.tasto.suona circle:first-child { stroke: var(--testo); stroke-width: 6; stroke-opacity: .5; }
 .tasto.premuto text { fill: var(--fondo); font-weight: 500; font-size: 16px; }
 .tasto.basso circle:first-child { fill: var(--testo); stroke: var(--testo); }
 .tasto.accordo circle { fill: var(--accento); stroke: var(--accento); }
 .tasto.facoltativo circle { stroke: var(--accento); stroke-width: 2; stroke-dasharray: 5 4; }
 .tasto.facoltativo text { fill: var(--testo); font-weight: 500; }
+.tasto.facoltativo.suona circle { fill: var(--accento); stroke-dasharray: none; }
+.tasto.facoltativo.suona text { fill: var(--fondo); }
+
+.stradella .stradella-ascolta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 10px;
+  background: var(--accento);
+  border: 0;
+  border-radius: 2px;
+  color: var(--fondo);
+  font-family: var(--corrente);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color .18s ease;
+}
+.stradella .stradella-ascolta:hover { background: var(--testo); }
+.stradella-ascolta i { width: 11px; height: 13px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.stradella-ascolta.in-ascolto i { height: 11px; clip-path: none; }
 
 .stradella-posizioni { margin-top: var(--s2); }
 .stradella-posizioni,
@@ -932,5 +982,21 @@ body.gia-navigato .apertura-foto { animation: none; }
   .stradella-gruppo { display: none; }
   .stradella-menu { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; }
   .stradella-bassi { width: 220px; margin: 4px auto 12px; }
+  .stradella .stradella-schema .stradella-ascolta {
+    order: 1;
+    position: sticky;
+    bottom: calc(16px + var(--spazio-banner, 0px));
+    z-index: 5;
+    align-self: flex-end;
+    width: 56px;
+    height: 56px;
+    margin-top: -56px;
+    border-radius: 50%;
+    box-shadow: 0 4px 18px rgba(18, 16, 15, .7);
+  }
+  body:has(.barra:not([hidden])) .stradella .stradella-schema .stradella-ascolta { bottom: calc(88px + var(--spazio-banner, 0px)); }
+  .stradella-ascolta span { display: none; }
+  .stradella-ascolta i { margin-left: 3px; transform: scale(1.3); }
+  .stradella-ascolta.in-ascolto i { margin-left: 0; }
   .bottoniera { --scala: .74; margin: 0 auto; }
 }

@@ -71,6 +71,28 @@ export function suoniDelTasto(tasto) {
   return FILE[tasto.fila].intervalli.map((intervallo) => resto(base + intervallo, 12));
 }
 
+const REGISTRI_BASSI = [[28, .9], [40, .8], [52, .4]];
+const REGISTRI_ACCORDI = [[55, .5], [67, .22]];
+
+export function vociDeiPassi(passi) {
+  const sentite = new Set();
+  return passi.map(({ tasti, dopo }) => {
+    const voci = tasti.flatMap((tasto) => {
+      const registri = tasto.fila < 2 ? REGISTRI_BASSI : REGISTRI_ACCORDI;
+      return suoniDelTasto(tasto).flatMap((suono) => registri.map(([base, forza]) => (
+        { base, forza, midi: base + resto(suono - base, 12) }
+      )));
+    });
+    return {
+      dopo,
+      voci: voci.filter(({ base, midi }) => {
+        const ancia = `${base}/${midi}`;
+        return !sentite.has(ancia) && sentite.add(ancia);
+      }).map(({ forza, midi }) => ({ forza, midi }))
+    };
+  });
+}
+
 function pulisci(testo) {
   return testo
     .replace(/♭/g, 'b')

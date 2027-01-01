@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BOTTONIERE, FILE, altezza, leggiAccordo, nomeAccordo, nomeNota,
-  notaDelGrado, notaDelTasto, scriviAccordo, suoniDelTasto, trovaPosizioni
+  notaDelGrado, notaDelTasto, scriviAccordo, suoniDelTasto, trovaPosizioni, vociDeiPassi
 } from '../assets/js/stradella-core.js';
 
 const SIGLE = { controbasso: 'cb', basso: '', maggiore: 'M', minore: 'm', settima: '7', diminuito: 'dim' };
@@ -87,6 +87,26 @@ test('riconosce se le note sono scritte in lettere o in sillabe', () => {
   for (const testo of ['Cm7b5', 'F#maj7', 'Faug', 'Fadd9', 'Dm7/G', 'Bb13']) assert.equal(sistema(testo), 'lettere', testo);
   for (const testo of ['Do m7b5', 'Dom7', 'Fa#maj7', 'Sib13', 'Re', 'mi7', 'Do/Mi']) assert.equal(sistema(testo), 'sillabe', testo);
   for (const testo of ['min7b5', 'maj7', 'dim7']) assert.equal(sistema(testo), undefined, testo);
+});
+
+test('l\'ascolto suona le note dei tasti, ognuna una volta sola', () => {
+  for (const testo of ['Cm7b5', 'C7', 'F#maj7', 'Bb13b9', 'Ab']) {
+    const [{ tasti, facoltativo }] = trovaPosizioni(leggi(testo, 'en'));
+    const passi = [
+      { dopo: 0, tasti: tasti.filter(({ fila }) => fila < 2) },
+      { dopo: 1, tasti: tasti.filter(({ fila }) => fila > 1) },
+      { dopo: 2, tasti: facoltativo ? [facoltativo.tasto] : [] }
+    ];
+    const suonati = vociDeiPassi(passi);
+    const altezze = (voci) => [...new Set(voci.map(({ midi }) => midi % 12))].sort();
+    const premuti = [...tasti, ...passi[2].tasti].flatMap(suoniDelTasto);
+    assert.deepEqual(altezze(suonati.flatMap(({ voci }) => voci)), [...new Set(premuti)].sort(), testo);
+    assert.ok(suonati[0].voci.every(({ midi }) => midi >= 28 && midi < 64), testo);
+    assert.ok(suonati[1].voci.every(({ midi }) => midi >= 55 && midi < 79), testo);
+    if (facoltativo) assert.ok(suonati[2].voci.length > 0, testo);
+  }
+  const doppio = vociDeiPassi([{ dopo: 0, tasti: [{ fila: 2, colonna: 0 }, { fila: 2, colonna: 0 }] }]);
+  assert.equal(doppio[0].voci.length, 6);
 });
 
 test('il controbasso suona la terza maggiore del basso accanto', () => {
