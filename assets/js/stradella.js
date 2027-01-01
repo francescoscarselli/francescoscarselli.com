@@ -194,7 +194,7 @@ function monta(sezione) {
   const quadro = sezione.querySelector('.stradella-schema');
   const esito = sezione.querySelector('.stradella-esito');
   const scelte = sezione.querySelector('.stradella-scelte');
-  const ascolto = quadro.querySelector('.stradella-ascolta');
+  const ascolti = sezione.querySelectorAll('.stradella-ascolta');
   const indirizzoIniziale = new URLSearchParams(location.search);
 
   let bottoniera = null;
@@ -283,9 +283,11 @@ function monta(sezione) {
   function segnaAscolto(acceso) {
     inAscolto = acceso;
     const nome = acceso ? testi.ferma : testi.ascolta;
-    ascolto.classList.toggle('in-ascolto', acceso);
-    ascolto.setAttribute('aria-label', nome);
-    ascolto.querySelector('span').textContent = nome;
+    ascolti.forEach((ascolto) => {
+      ascolto.classList.toggle('in-ascolto', acceso);
+      ascolto.setAttribute('aria-label', nome);
+      ascolto.querySelector('span').textContent = nome;
+    });
   }
 
   function zittisci() {
@@ -426,7 +428,7 @@ function monta(sezione) {
     }))))
   );
 
-  ascolto.addEventListener('click', ascolta);
+  ascolti.forEach((ascolto) => ascolto.addEventListener('click', ascolta));
   modulo.addEventListener('submit', (event) => {
     event.preventDefault();
     cerca(true);
