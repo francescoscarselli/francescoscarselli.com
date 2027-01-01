@@ -230,7 +230,7 @@ function monta(sezione) {
     const { tasti, note, mancanti, inPiu, facoltativo } = posizione();
     const voceTasto = (tasto, classe, coda = '') => crea('li', { className: classe },
       crea('strong', { textContent: nomeTasto(tasto) }), ` ${testi.tasto[tasto.fila]}${coda}`);
-    quadro.querySelector('h2').textContent = nomeAccordo(accordo, sistema);
+    esito.querySelector('h2').textContent = nomeAccordo(accordo, sistema);
     esito.querySelector('.stradella-tasti').replaceChildren(
       ...tasti.map((tasto) => voceTasto(tasto, ruolo(tasto))),
       ...(facoltativo ? [voceTasto(facoltativo.tasto, 'facoltativo', ` (${testi.facoltativo(facoltativo.tasto.fila)})`)] : [])
