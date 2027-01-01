@@ -1,7 +1,7 @@
 import {
-  FILE, PRIMA_COLONNA, ULTIMA_COLONNA, INCLINAZIONE, altezza, conSimboli, leggiAccordo,
+  BOTTONIERE, INCLINAZIONE, altezza, conSimboli, leggiAccordo,
   nomeAccordo, nomeNota, notaDelTasto, scriviAccordo, trovaPosizioni
-} from './stradella-core.js';
+} from './stradella-core.js?v=d589ac29';
 
 const TESTI = {
   it: {
@@ -20,7 +20,9 @@ const TESTI = {
     mantice: 'mantice',
     terra: '← verso terra',
     mento: 'verso il mento →',
-    schema: (nome, tasti) => `Schema dei 120 bassi. Per ${nome} premi: ${tasti}.`,
+    parametroBassi: 'bassi',
+    schema: (bassi, nome, tasti) => `Schema dei ${bassi} bassi. Per ${nome} premi: ${tasti}.`,
+    nessuna: (bassi) => `Su ${bassi} bassi non c'è una posizione comoda per questo accordo.`,
     ignoto: (testo) => `Non riconosco «${testo}». Prova a scriverlo come Do min7b5, F#maj7 o Sib13.`
   },
   en: {
@@ -39,7 +41,9 @@ const TESTI = {
     mantice: 'bellows',
     terra: '← towards the floor',
     mento: 'towards the chin →',
-    schema: (nome, tasti) => `120-bass layout. For ${nome} press: ${tasti}.`,
+    parametroBassi: 'bass',
+    schema: (bassi, nome, tasti) => `${bassi}-bass layout. For ${nome} press: ${tasti}.`,
+    nessuna: (bassi) => `There is no comfortable position for this chord on ${bassi} bass.`,
     ignoto: (testo) => `“${testo}” is not a chord I recognise. Try writing it as Cmin7b5, F#maj7 or Bb13.`
   }
 };
@@ -51,20 +55,22 @@ const TIPI = [
   ['7', '9', '13', '7b9', '7#9', '7b5', '7#5', '7#11', '13b9', '7b9b13', '7alt'],
   ['dim7', 'aug', 'sus4', '7sus4', '9sus4']
 ];
-const INIZIALE = 'Cmin7b5';
+const INIZIALE = leggiAccordo('Cmin7b5');
+const BASSI_INIZIALI = 120;
 
 const PASSO = 52;
 const RIGA = 45;
 const RAGGIO = 20;
 const MARGINE = 25;
-const LARGHEZZA = MARGINE * 2
-  + PASSO * (ULTIMA_COLONNA - PRIMA_COLONNA + INCLINAZIONE * (FILE.length - 1));
-const ALTEZZA = MARGINE * 2 + RIGA * (FILE.length - 1);
+const LARGHEZZA_ANTEPRIMA = 480;
 const CON_INCAVO = [-4, 0, 4];
 
-const ascissa = ({ fila, colonna }) => MARGINE + PASSO * (colonna - PRIMA_COLONNA + INCLINAZIONE * fila);
 const ordinata = ({ fila }) => MARGINE + RIGA * fila;
 const ruolo = ({ fila }) => (fila < 2 ? 'basso' : 'accordo');
+const linguaPagina = () => (document.documentElement.lang === 'en' ? 'en' : 'it');
+const nomeDelTasto = (tasto, sistema) => nomeNota(
+  notaDelTasto({ ...tasto, fila: Math.min(tasto.fila, 1) }), sistema
+);
 
 function crea(nome, proprieta = {}, ...figli) {
   const elemento = document.createElement(nome);
@@ -83,12 +89,17 @@ function disegna(nome, attributi, testo = '') {
   return elemento;
 }
 
-function creaBottoniera(testi) {
-  const schema = disegna('svg', { viewBox: `0 0 ${LARGHEZZA} ${ALTEZZA}`, role: 'img' });
+function creaBottoniera(testi, bassi) {
+  const { prima, ultima, file: quanteFile } = BOTTONIERE[bassi];
+  const ascissa = ({ fila, colonna }) => MARGINE + PASSO * (colonna - prima + INCLINAZIONE * fila);
+  const larghezza = MARGINE + ascissa({ fila: quanteFile - 1, colonna: ultima });
+  const alta = MARGINE + ordinata({ fila: quanteFile - 1 });
+  const schema = disegna('svg', { viewBox: `0 0 ${larghezza} ${alta}`, role: 'img' });
+  schema.style.setProperty('--larghezza', larghezza);
   const tasti = new Map();
 
-  FILE.forEach((_, fila) => {
-    for (let colonna = PRIMA_COLONNA; colonna <= ULTIMA_COLONNA; colonna += 1) {
+  for (let fila = 0; fila < quanteFile; fila += 1) {
+    for (let colonna = prima; colonna <= ultima; colonna += 1) {
       const tasto = { fila, colonna };
       const gruppo = disegna('g', {
         class: 'tasto', transform: `translate(${ascissa(tasto).toFixed(1)} ${ordinata(tasto)})`
@@ -102,14 +113,14 @@ function creaBottoniera(testi) {
       schema.append(gruppo);
       tasti.set(`${fila}/${colonna}`, { tasto, gruppo, scritta });
     }
-  });
+  }
 
   const finestra = crea('div', { className: 'bottoniera-finestra' });
   finestra.append(schema);
   const file = crea('div', { className: 'bottoniera-file', 'aria-hidden': 'true' });
-  testi.file.forEach((nome, fila) => {
+  testi.file.slice(0, quanteFile).forEach((nome, fila) => {
     const voce = crea('span', { textContent: nome });
-    voce.style.top = `${(100 * ordinata({ fila })) / ALTEZZA}%`;
+    voce.style.top = `${(100 * ordinata({ fila })) / alta}%`;
     file.append(voce);
   });
 
@@ -120,11 +131,39 @@ function creaBottoniera(testi) {
     crea('p', { className: 'bottoniera-verso minuto' },
       crea('span', { textContent: testi.terra }), crea('span', { textContent: testi.mento })));
 
-  return { elemento, schema, finestra, tasti };
+  const centro = (premuti) => {
+    const ascisse = premuti.map(ascissa);
+    return (Math.min(...ascisse) + Math.max(...ascisse)) / 2;
+  };
+
+  return { bassi, elemento, schema, finestra, tasti, larghezza, altezza: alta, centro };
+}
+
+function accendi({ bassi, schema, tasti: disegnati }, accordo, tasti, sistema, testi) {
+  disegnati.forEach(({ tasto, gruppo, scritta }) => {
+    const premuto = tasti.some((t) => t.fila === tasto.fila && t.colonna === tasto.colonna);
+    gruppo.setAttribute('class', premuto ? `tasto premuto ${ruolo(tasto)}` : 'tasto');
+    scritta.textContent = nomeDelTasto(tasto, sistema);
+  });
+  const elenco = tasti
+    .map((tasto) => `${nomeDelTasto(tasto, sistema)} ${testi.tasto[tasto.fila]}`).join(', ');
+  schema.setAttribute('aria-label', tasti.length
+    ? testi.schema(bassi, nomeAccordo(accordo, sistema), elenco) : testi.nessuna(bassi));
+}
+
+function montaAnteprima(figura) {
+  const testi = TESTI[linguaPagina()];
+  const accordo = leggiAccordo(figura.dataset.accordo);
+  const [{ tasti }] = trovaPosizioni(accordo);
+  const bottoniera = creaBottoniera(testi, BASSI_INIZIALI);
+  accendi(bottoniera, accordo, tasti, testi.sistema, testi);
+  const sinistra = bottoniera.centro(tasti) - LARGHEZZA_ANTEPRIMA / 2;
+  bottoniera.schema.setAttribute('viewBox', `${sinistra} 0 ${LARGHEZZA_ANTEPRIMA} ${bottoniera.altezza}`);
+  figura.prepend(bottoniera.schema);
 }
 
 function monta(sezione) {
-  const lingua = document.documentElement.lang === 'en' ? 'en' : 'it';
+  const lingua = linguaPagina();
   const testi = TESTI[lingua];
   const parametro = sezione.dataset.parametro;
   const modulo = sezione.querySelector('.stradella-cerca');
@@ -132,8 +171,9 @@ function monta(sezione) {
   const avviso = sezione.querySelector('.stradella-avviso');
   const esito = sezione.querySelector('.stradella-esito');
   const scelte = sezione.querySelector('.stradella-scelte');
-  const bottoniera = creaBottoniera(testi);
+  const indirizzoIniziale = new URLSearchParams(location.search);
 
+  let bottoniera = null;
   let sistema = testi.sistema;
   let accordo = null;
   let posizioni = [];
@@ -145,37 +185,31 @@ function monta(sezione) {
   let attesaIndirizzo = 0;
 
   const leggi = (testo) => leggiAccordo(testo, { lingua, radice: radiceSottintesa });
-  const nomeTasto = (tasto) => nomeNota(notaDelTasto({
-    ...tasto, fila: Math.min(tasto.fila, 1)
-  }), sistema);
+  const nomeTasto = (tasto) => nomeDelTasto(tasto, sistema);
   const unisci = (voci) => voci
     .map(({ nota, grado }) => `${nomeNota(nota, sistema)} (${conSimboli(grado)})`).join(', ');
 
-  function dipingiTasti() {
-    const { tasti } = posizioni[indice];
-    bottoniera.tasti.forEach(({ tasto, gruppo, scritta }) => {
-      const premuto = tasti.some((t) => t.fila === tasto.fila && t.colonna === tasto.colonna);
-      gruppo.setAttribute('class', premuto ? `tasto premuto ${ruolo(tasto)}` : 'tasto');
-      scritta.textContent = nomeTasto(tasto);
-    });
-    const elenco = tasti.map((tasto) => `${nomeTasto(tasto)} ${testi.tasto[tasto.fila]}`).join(', ');
-    bottoniera.schema.setAttribute('aria-label', testi.schema(nomeAccordo(accordo, sistema), elenco));
+  function montaBottoniera(bassi) {
+    bottoniera = creaBottoniera(testi, bassi);
+    esito.querySelector('.stradella-bottoniera').replaceChildren(bottoniera.elemento);
   }
 
+  const posizione = () => posizioni[indice] ?? { tasti: [], note: [], mancanti: [], inPiu: [] };
+
   function inquadra(dolce) {
-    const { finestra, schema } = bottoniera;
-    const ascisse = posizioni[indice].tasti.map(ascissa);
-    const centro = (Math.min(...ascisse) + Math.max(...ascisse)) / 2;
-    const scala = schema.getBoundingClientRect().width / LARGHEZZA;
+    const { finestra, schema, larghezza, centro } = bottoniera;
+    const { tasti } = posizione();
+    if (!tasti.length) return;
+    const scala = schema.getBoundingClientRect().width / larghezza;
     const fermo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     finestra.scrollTo({
-      left: centro * scala - finestra.clientWidth / 2,
+      left: centro(tasti) * scala - finestra.clientWidth / 2,
       behavior: dolce && !fermo ? 'smooth' : 'auto'
     });
   }
 
   function dipingiEsito() {
-    const { tasti, note, mancanti, inPiu } = posizioni[indice];
+    const { tasti, note, mancanti, inPiu } = posizione();
     esito.querySelector('h2').textContent = nomeAccordo(accordo, sistema);
     esito.querySelector('.stradella-tasti').replaceChildren(...tasti.map((tasto) => crea(
       'li', { className: ruolo(tasto) },
@@ -185,13 +219,14 @@ function monta(sezione) {
     const righe = [[testi.suona, note], [testi.manca, mancanti], [testi.inPiu, inPiu]]
       .filter(([, voci]) => voci.length)
       .map(([titolo, voci]) => `${titolo} ${unisci(voci)}.`);
-    esito.querySelector('.stradella-note').textContent = righe.join(' ');
+    esito.querySelector('.stradella-note').textContent = tasti.length
+      ? righe.join(' ') : testi.nessuna(bottoniera.bassi);
 
     const elenco = esito.querySelector('.stradella-posizioni');
     elenco.hidden = posizioni.length < 2;
-    elenco.querySelector('div').replaceChildren(...posizioni.map((posizione, numero) => crea('button', {
+    elenco.querySelector('div').replaceChildren(...posizioni.map((proposta, numero) => crea('button', {
       type: 'button',
-      textContent: posizione.tasti
+      textContent: proposta.tasti
         .map((tasto) => `${nomeTasto(tasto)} ${testi.breve[tasto.fila]}`).join(' + '),
       'aria-pressed': String(numero === indice),
       onclick: () => {
@@ -215,11 +250,14 @@ function monta(sezione) {
     modulo.querySelectorAll('[data-sistema]').forEach((tasto) => {
       tasto.setAttribute('aria-pressed', String(tasto.dataset.sistema === sistema));
     });
+    modulo.querySelectorAll('[data-bassi]').forEach((tasto) => {
+      tasto.setAttribute('aria-pressed', String(Number(tasto.dataset.bassi) === bottoniera.bassi));
+    });
   }
 
   function dipingi(dolce) {
     dipingiEsito();
-    dipingiTasti();
+    accendi(bottoniera, accordo, posizione().tasti, sistema, testi);
     dipingiScelte();
     inquadra(dolce);
   }
@@ -230,6 +268,8 @@ function monta(sezione) {
       if (!sezione.isConnected) return;
       const indirizzo = new URL(location.href);
       indirizzo.searchParams.set(parametro, scriviAccordo(accordo, 'lettere'));
+      if (bottoniera.bassi === BASSI_INIZIALI) indirizzo.searchParams.delete(testi.parametroBassi);
+      else indirizzo.searchParams.set(testi.parametroBassi, bottoniera.bassi);
       history.replaceState(history.state, '', indirizzo);
     }, 400);
   }
@@ -242,17 +282,14 @@ function monta(sezione) {
   function mostra(nuovo, { scrivi = true, dolce = true } = {}) {
     clearTimeout(attesaAvviso);
     avviso.hidden = true;
-    const trovate = trovaPosizioni(nuovo);
-    if (!trovate.length) return false;
     accordo = nuovo;
-    posizioni = trovate;
+    posizioni = trovaPosizioni(nuovo, { bassi: bottoniera.bassi });
     indice = 0;
     if (scrivi) {
       compila(scriviAccordo(accordo, sistema));
       radiceScelta = accordo.radice;
     }
     dipingi(dolce);
-    return true;
   }
 
   function segnala(testo) {
@@ -268,7 +305,8 @@ function monta(sezione) {
       return false;
     }
     const letto = leggi(testo);
-    if (letto && mostra(letto, { scrivi: false })) {
+    if (letto) {
+      mostra(letto, { scrivi: false });
       ricordaIndirizzo();
       return true;
     }
@@ -288,7 +326,9 @@ function monta(sezione) {
 
   function scegli(radice, suffisso) {
     const letto = leggiAccordo(radice + suffisso, { lingua: 'en' });
-    if (letto && mostra(letto)) ricordaIndirizzo();
+    if (!letto) return;
+    mostra(letto);
+    ricordaIndirizzo();
   }
 
   const gruppo = (titolo, tasti) => crea('div', { className: 'stradella-gruppo', role: 'group', 'aria-label': titolo },
@@ -318,14 +358,24 @@ function monta(sezione) {
     });
   });
 
-  esito.querySelector('.stradella-bottoniera').replaceChildren(bottoniera.elemento);
+  modulo.querySelectorAll('[data-bassi]').forEach((tasto) => {
+    tasto.addEventListener('click', () => {
+      montaBottoniera(Number(tasto.dataset.bassi));
+      mostra(accordo, { scrivi: false, dolce: false });
+      ricordaIndirizzo();
+    });
+  });
+
+  const bassiRichiesti = Number(indirizzoIniziale.get(testi.parametroBassi));
+  montaBottoniera(BOTTONIERE[bassiRichiesti] ? bassiRichiesti : BASSI_INIZIALI);
   esito.hidden = false;
   scelte.hidden = false;
 
-  const richiesto = new URLSearchParams(location.search).get(parametro);
-  const iniziale = richiesto && leggiAccordo(richiesto, { lingua });
-  if (!(iniziale && mostra(iniziale, { dolce: false }))) {
-    mostra(leggiAccordo(INIZIALE), { scrivi: false, dolce: false });
+  const richiesto = indirizzoIniziale.get(parametro);
+  const iniziale = richiesto && leggiAccordo(richiesto, { lingua, radice: INIZIALE.radice });
+  if (iniziale) mostra(iniziale, { dolce: false });
+  else {
+    mostra(INIZIALE, { scrivi: false, dolce: false });
     radiceScelta = accordo.radice;
     if (richiesto) {
       compila(richiesto);
@@ -335,6 +385,8 @@ function monta(sezione) {
 }
 
 function prepara() {
+  document.querySelectorAll('.stradella-anteprima:not(:has(svg))').forEach(montaAnteprima);
+
   const sezione = document.querySelector('.stradella');
   if (!sezione || sezione.dataset.pronta) return;
   sezione.dataset.pronta = 'si';

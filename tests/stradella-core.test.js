@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  FILE, PRIMA_COLONNA, ULTIMA_COLONNA, altezza, leggiAccordo, nomeAccordo, nomeNota,
+  BOTTONIERE, FILE, altezza, leggiAccordo, nomeAccordo, nomeNota,
   notaDelGrado, notaDelTasto, scriviAccordo, suoniDelTasto, trovaPosizioni
 } from '../assets/js/stradella-core.js';
 
@@ -15,6 +15,8 @@ const TIPI = [
 const RADICI = [
   'C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B', 'Cb'
 ];
+
+const { prima: PRIMA_COLONNA, ultima: ULTIMA_COLONNA } = BOTTONIERE[120];
 
 const leggi = (testo, lingua = 'it', radice = null) => leggiAccordo(testo, { lingua, radice });
 const nome = (testo, lingua, radice) => {
@@ -31,6 +33,27 @@ test('la bottoniera ha venti colonne, dal Si doppio bemolle al La diesis', () =>
   assert.equal(nomeNota(notaDelTasto({ fila: 1, colonna: PRIMA_COLONNA }), 'sillabe'), 'Si♭♭');
   assert.equal(nomeNota(notaDelTasto({ fila: 1, colonna: 0 }), 'sillabe'), 'Do');
   assert.equal(nomeNota(notaDelTasto({ fila: 1, colonna: ULTIMA_COLONNA }), 'sillabe'), 'La♯');
+});
+
+test('le 96 vanno dal Do bemolle al Sol diesis, le 80 sono uguali senza diminuite', () => {
+  for (const bassi of [96, 80]) {
+    const { prima, ultima } = BOTTONIERE[bassi];
+    assert.equal(nomeNota(notaDelTasto({ fila: 1, colonna: prima }), 'sillabe'), 'Do♭');
+    assert.equal(nomeNota(notaDelTasto({ fila: 1, colonna: ultima }), 'sillabe'), 'Sol♯');
+  }
+  for (const [bassi, { prima, ultima, file }] of Object.entries(BOTTONIERE)) {
+    assert.equal((ultima - prima + 1) * file, Number(bassi));
+  }
+  assert.equal(FILE[BOTTONIERE[80].file - 1].id, 'settima');
+});
+
+test('le posizioni si adattano alla fisarmonica', () => {
+  const prima = (testo, bassi) => combinazioni(testo, { bassi })[0];
+  for (const bassi of [120, 96, 80]) assert.equal(prima('Cm7b5', bassi), 'C E♭m');
+  assert.equal(prima('F#maj7', 120), 'F♯ A♯m');
+  assert.equal(prima('F#maj7', 96), 'F♯ F♯M C♯M');
+  assert.equal(prima('C7b9', 96), 'C C7 B♭dim');
+  assert.ok(combinazioni('C7b9', { bassi: 80 }).every((voce) => !voce.includes('dim')));
 });
 
 test('il controbasso suona la terza maggiore del basso accanto', () => {
@@ -180,12 +203,13 @@ test('si ritrovano le combinazioni pubblicate da Stephen Keen', () => {
   }
 });
 
-test('ogni accordo in ogni tonalità suona le note giuste e nessuna estranea', () => {
-  for (const radice of RADICI) {
+test('su ogni fisarmonica ogni accordo suona le note giuste e nessuna estranea', () => {
+  for (const [radice, bassi] of RADICI.flatMap((r) => Object.keys(BOTTONIERE).map((b) => [r, b]))) {
+    const { prima, ultima, file } = BOTTONIERE[bassi];
     for (const tipo of TIPI) {
       const accordo = leggi(radice + tipo, 'en');
-      const posizioni = trovaPosizioni(accordo);
-      assert.ok(posizioni.length, `${radice}${tipo} senza posizioni`);
+      const posizioni = trovaPosizioni(accordo, { bassi });
+      assert.ok(posizioni.length, `${radice}${tipo} senza posizioni su ${bassi}`);
       const suono = (grado) => altezza(notaDelGrado(accordo.radice, grado));
       for (const { tasti, note, mancanti, inPiu } of posizioni) {
         const reali = new Set(tasti.flatMap(suoniDelTasto));
@@ -196,7 +220,7 @@ test('ogni accordo in ogni tonalità suona le note giuste e nessuna estranea', (
         assert.equal(suoniDelTasto(tasti[0])[0], altezza(accordo.radice), radice + tipo);
         assert.ok(tasti.length <= 4);
         assert.equal(new Set(tasti.map((t) => `${t.fila}/${t.colonna}`)).size, tasti.length);
-        assert.ok(tasti.every((t) => t.colonna >= PRIMA_COLONNA && t.colonna <= ULTIMA_COLONNA));
+        assert.ok(tasti.every((t) => t.colonna >= prima && t.colonna <= ultima && t.fila < file));
       }
     }
   }

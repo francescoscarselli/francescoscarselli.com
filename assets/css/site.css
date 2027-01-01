@@ -770,9 +770,13 @@ body.gia-navigato .apertura-foto { animation: none; }
 }
 .stradella-avviso { margin: var(--s2) 0 0; color: var(--accento); }
 
-.stradella-nomi { display: flex; }
-.stradella-nomi button + button { margin-left: -1px; }
+.stradella-nomi,
+.stradella-bassi { display: flex; align-items: center; }
+.stradella-bassi span { margin-right: 10px; }
+.stradella-nomi button + button,
+.stradella-bassi button + button { margin-left: -1px; }
 .stradella-nomi button,
+.stradella-bassi button,
 .stradella-gruppo button,
 .stradella-posizioni button {
   min-height: 40px;
@@ -839,8 +843,9 @@ body.gia-navigato .apertura-foto { animation: none; }
   color: var(--secondario);
 }
 .bottoniera-file span { position: absolute; right: 0; transform: translateY(-50%); }
-.bottoniera-finestra { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--bordo) transparent; }
-.bottoniera-finestra svg { display: block; width: 100%; min-width: 800px; height: auto; }
+.bottoniera-file { margin-bottom: 6px; }
+.bottoniera-finestra { overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--bordo) transparent; }
+.bottoniera-finestra svg { display: block; width: 100%; min-width: calc(var(--larghezza) * .7px); height: auto; }
 
 .tasto circle { fill: var(--superficie); stroke: var(--bordo); transition: fill .2s ease; }
 .tasto .incavo { fill: none; stroke: var(--accento); }
@@ -862,21 +867,53 @@ body.gia-navigato .apertura-foto { animation: none; }
 .stradella-scelte { display: grid; gap: var(--s2); margin-top: var(--s4); }
 .stradella-gruppo button { min-width: 48px; padding-inline: 11px; }
 
+.invito-bassi { background: var(--superficie); }
+.invito-griglia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(var(--s3), 5vw, var(--s5));
+  align-items: center;
+}
+.invito-bassi h2 { margin-bottom: var(--s2); }
+.invito-bassi .stradella-cerca { flex-wrap: nowrap; gap: var(--s2); margin-top: var(--s3); }
+.invito-bassi .stradella-cerca label { flex: 1 1 auto; min-width: 0; }
+.invito-bassi .bottone { flex: none; border: 0; cursor: pointer; }
+.stradella-anteprima { margin: 0; }
+.stradella-anteprima svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 275;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.stradella-anteprima .tasto:not(.premuto) circle:first-child { fill: var(--fondo); }
+.stradella-anteprima figcaption { margin-top: var(--s2); text-align: center; color: var(--testo); }
+
+@media (max-width: 860px) {
+  .invito-griglia { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 720px) {
-  .stradella-cerca { position: relative; margin-top: var(--s3); }
+  .sezione.stradella { padding-top: var(--s2); }
+  .stradella h1 { margin-bottom: var(--s1); }
+  .stradella h1 + p { margin-bottom: 0; line-height: 1.5; }
+  .stradella-cerca { position: relative; gap: 12px; margin-top: var(--s2); }
   .stradella-cerca input { padding-right: 150px; font-size: 23px; }
-  .stradella-nomi { position: absolute; right: 0; bottom: 8px; }
+  .invito-bassi .stradella-cerca input { padding-right: 0; }
+  .stradella-cerca label { flex-basis: 100%; max-width: none; }
+  .invito-bassi .stradella-cerca label { flex-basis: auto; }
+  .stradella-nomi { position: absolute; right: 0; top: 24px; }
   .stradella-nomi button { padding-inline: 10px; font-size: var(--t2); }
-  .stradella-esito { margin-top: var(--s3); }
+  .stradella-esito { margin-top: 20px; }
   .stradella-testo { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .stradella-tasti { margin-top: 10px; }
   .bottoniera { column-gap: 10px; margin-top: var(--s2); }
   .bottoniera-file { width: 64px; font-size: 12px; }
-  .bottoniera-finestra svg { min-width: 860px; }
+  .bottoniera-finestra svg { min-width: calc(var(--larghezza) * .75px); }
   .stradella-posizioni,
   .stradella-gruppo { grid-template-columns: minmax(0, 1fr); }
   .stradella-gruppo button { flex: 1 0 auto; }
 }
 @media (max-width: 359px) {
-  .bottoniera-finestra svg { min-width: 640px; }
+  .bottoniera-finestra svg { min-width: calc(var(--larghezza) * .558px); }
 }

@@ -4,8 +4,11 @@ const SEMITONI = [0, 2, 4, 5, 7, 9, 11];
 const QUINTE = [0, 2, 4, -1, 1, 3, 5];
 const ORDINE_QUINTE = [3, 0, 4, 1, 5, 2, 6];
 
-export const PRIMA_COLONNA = -9;
-export const ULTIMA_COLONNA = 10;
+export const BOTTONIERE = {
+  120: { prima: -9, ultima: 10, file: 6 },
+  96: { prima: -7, ultima: 8, file: 6 },
+  80: { prima: -7, ultima: 8, file: 5 }
+};
 export const INCLINAZIONE = 0.42;
 const PASSO_FILE = 0.85;
 
@@ -329,10 +332,10 @@ function apertura(tasti) {
   return massima;
 }
 
-function colonnePer(altezzaCercata, fila) {
+function colonnePer(altezzaCercata, fila, { prima, ultima }) {
   const colonne = [];
   const scarto = fila === 0 ? 4 : 0;
-  for (let colonna = PRIMA_COLONNA; colonna <= ULTIMA_COLONNA; colonna += 1) {
+  for (let colonna = prima; colonna <= ultima; colonna += 1) {
     if (altezzaDaQuinta(colonna) === resto(altezzaCercata - scarto, 12)) colonne.push({ fila, colonna });
   }
   return colonne;
@@ -363,7 +366,8 @@ const PESI = {
   enarmonico: 0.5, lontano: 1, settimaPropria: -0.4
 };
 
-export function trovaPosizioni(accordo, { quante = 4, scarto = SCARTO_MASSIMO } = {}) {
+export function trovaPosizioni(accordo, { bassi = 120, quante = 4, scarto = SCARTO_MASSIMO } = {}) {
+  const bottoniera = BOTTONIERE[bassi];
   const altezzaGrado = (grado) => altezza(notaDelGrado(accordo.radice, grado));
   const notaBasso = accordo.basso ?? accordo.radice;
   const suonoBasso = altezza(notaBasso);
@@ -379,11 +383,12 @@ export function trovaPosizioni(accordo, { quante = 4, scarto = SCARTO_MASSIMO } 
 
   const pezzi = [];
   for (let suono = 0; suono < 12; suono += 1) {
-    for (let fila = 2; fila < FILE.length; fila += 1) {
+    for (let fila = 2; fila < bottoniera.file; fila += 1) {
       const suoni = FILE[fila].intervalli.map((intervallo) => (suono + intervallo) % 12);
       if (suoni.every((nota) => consentiti.has(nota))) {
         const propria = dominante && fila === 4 && suono === altezza(accordo.radice);
-        pezzi.push({ suoni, posti: colonnePer(suono, fila), bassoAggiunto: false, propria });
+        const posti = colonnePer(suono, fila, bottoniera);
+        pezzi.push({ suoni, posti, bassoAggiunto: false, propria });
       }
     }
   }
@@ -391,7 +396,7 @@ export function trovaPosizioni(accordo, { quante = 4, scarto = SCARTO_MASSIMO } 
     if (suono === suonoBasso) continue;
     pezzi.push({
       suoni: [suono],
-      posti: [...colonnePer(suono, 1), ...colonnePer(suono, 0)],
+      posti: [...colonnePer(suono, 1, bottoniera), ...colonnePer(suono, 0, bottoniera)],
       bassoAggiunto: true
     });
   }
@@ -417,7 +422,8 @@ export function trovaPosizioni(accordo, { quante = 4, scarto = SCARTO_MASSIMO } 
 
     for (const fila of [1, 0]) {
       let migliore = null;
-      for (const tasti of prodotto([colonnePer(suonoBasso, fila), ...scelta.map((p) => p.posti)])) {
+      const postiBasso = colonnePer(suonoBasso, fila, bottoniera);
+      for (const tasti of prodotto([postiBasso, ...scelta.map((p) => p.posti)])) {
         const larghezza = apertura(tasti);
         if (larghezza > APERTURA_MASSIMA) continue;
         const fondamentale = tasti[0].colonna + (fila === 0 ? 4 : 0);
