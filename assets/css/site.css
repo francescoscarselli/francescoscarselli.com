@@ -112,7 +112,7 @@ a:hover { text-decoration-color: var(--accento); }
   border-radius: 1px;
 }
 
-img { display: block; max-width: 100%; height: auto; }
+img { display: block; max-width: 100%; height: auto; color: transparent; }
 
 .contenitore {
   width: 100%;
