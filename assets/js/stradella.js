@@ -476,7 +476,7 @@ function prepara() {
   ferma();
   document.querySelectorAll('.stradella-anteprima:not(:has(svg))').forEach(montaAnteprima);
 
-  const sezione = document.querySelector('.stradella');
+  const sezione = document.querySelector('.stradella:not(.voicing)');
   if (!sezione || sezione.dataset.pronta) return;
   sezione.dataset.pronta = 'si';
   monta(sezione);
