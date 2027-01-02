@@ -1,4 +1,4 @@
-import { altezza, notaDelGrado } from './stradella-core.js?v=baa6b7bd';
+import { altezza, notaDelGrado } from './stradella-core.js?v=e68483ce';
 
 export const FAMIGLIE = ['drop2', 'rootless', 'quartali'];
 

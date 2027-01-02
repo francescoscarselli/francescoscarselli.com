@@ -896,7 +896,7 @@ body.gia-navigato .apertura-foto { animation: none; }
 .stradella-tasti .basso::before { background: var(--testo); }
 .stradella-tasti .facoltativo::before { background: none; border: 2px dashed var(--accento); }
 .stradella-tasti strong { font-weight: 500; }
-.stradella-note { max-width: none; margin: 12px 0 0; color: rgba(243, 238, 230, .72); font-size: 15px; }
+.stradella-note { white-space: pre-line; max-width: none; margin: 12px 0 0; color: rgba(243, 238, 230, .72); font-size: 15px; }
 
 .bottoniera {
   --scala: .9;

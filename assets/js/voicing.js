@@ -1,7 +1,7 @@
-import { altezza, conSimboli, leggiAccordo, nomeAccordo, nomeNota, scriviAccordo } from './stradella-core.js?v=baa6b7bd';
+import { altezza, conSimboli, leggiAccordo, nomeAccordo, nomeNota, scriviAccordo } from './stradella-core.js?v=e68483ce';
 import {
   FAMIGLIE, TASTIERE, altezzaSulManico, filaContiene, passiDelVoicing, trovaVoicing
-} from './voicing-core.js?v=c76d8d02';
+} from './voicing-core.js?v=3ca7ec40';
 import { ferma, suona } from './stradella-suono.js?v=dbe76927';
 
 const TESTI = {

@@ -83,6 +83,17 @@ test('sesta e tredicesima si prendono allo stesso modo in tutte le tonalità', (
   }
 });
 
+test('la tredicesima bemolle si prende con due settime in tutte le tonalità', () => {
+  for (const testo of ['C7b13', 'C7(b13)', 'C9b13']) assert.equal(combinazioni(testo)[0], 'C C7 B♭7', testo);
+  assert.ok(combinazioni('C7b13').includes('C CM B♭7'));
+  for (const radice of RADICI) {
+    for (const bassi of [120, 96, 80]) {
+      const [{ tasti }] = trovaPosizioni(leggi(radice + '7b13', 'en'), { bassi });
+      assert.deepEqual(tasti.slice(1).map(({ fila }) => fila), [4, 4], `${radice}7b13 su ${bassi}`);
+    }
+  }
+});
+
 test('una posizione non ripete un\'altra con il suo tasto facoltativo', () => {
   const impronta = (tasti) => tasti.map(({ fila, colonna }) => `${fila}/${colonna}`).sort().join();
   for (const bassi of [120, 96, 80]) {

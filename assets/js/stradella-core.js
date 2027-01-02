@@ -399,7 +399,11 @@ function prodotto(liste) {
   );
 }
 
-const ABITUALI = { 13: [['1', 4], ['13', 3]] };
+const ABITUALI = {
+  13: [['1', 4], ['13', 3]],
+  '7b13': [['1', 4], ['b7', 4]],
+  '9b13': [['1', 4], ['b7', 4]]
+};
 const TASTI_AGGIUNTI = 3;
 const APERTURA_MASSIMA = 6;
 const SCARTO_MASSIMO = 2.5;

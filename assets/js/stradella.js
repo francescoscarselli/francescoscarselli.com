@@ -1,7 +1,7 @@
 import {
   BOTTONIERE, INCLINAZIONE, altezza, conSimboli, leggiAccordo,
   nomeAccordo, nomeNota, notaDelTasto, passiDellAscolto, scriviAccordo, trovaPosizioni, vociDeiPassi
-} from './stradella-core.js?v=baa6b7bd';
+} from './stradella-core.js?v=e68483ce';
 import { ferma, suona } from './stradella-suono.js?v=dbe76927';
 
 const TESTI = {
@@ -19,6 +19,7 @@ const TESTI = {
     completa: (aggiunge, ripete) => `Il tasto facoltativo ${[
       aggiunge && `aggiunge ${aggiunge}`, ripete && `raddoppia ${ripete}`
     ].filter(Boolean).join(' e ')}.`,
+    registro: 'Con più bassi insieme conviene un registro a una voce.',
     posizioni: 'Posizioni',
     nota: 'Nota',
     tipo: 'Accordo',
@@ -49,6 +50,7 @@ const TESTI = {
     completa: (aggiunge, ripete) => `The optional button ${[
       aggiunge && `adds ${aggiunge}`, ripete && `doubles ${ripete}`
     ].filter(Boolean).join(' and ')}.`,
+    registro: 'With several bass notes at once, a single-reed register works best.',
     posizioni: 'Positions',
     nota: 'Note',
     tipo: 'Chord',
@@ -238,8 +240,9 @@ function monta(sezione) {
       .filter(([, voci]) => voci.length)
       .map(([titolo, voci]) => `${titolo} ${unisci(voci)}.`);
     if (facoltativo) righe.push(testi.completa(unisci(facoltativo.aggiunge), unisci(facoltativo.ripete)));
+    const piuBassi = tasti.filter(({ fila }) => fila < 2).length > 1;
     esito.querySelector('.stradella-note').textContent = tasti.length
-      ? righe.join(' ') : testi.nessuna(bottoniera.bassi);
+      ? righe.join(' ') + (piuBassi ? `\n${testi.registro}` : '') : testi.nessuna(bottoniera.bassi);
 
     const elenco = esito.querySelector('.stradella-posizioni');
     elenco.hidden = posizioni.length < 2;
