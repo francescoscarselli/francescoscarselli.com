@@ -10,7 +10,7 @@ const TIPI = [
   '', '6', '6/9', 'maj7', 'maj9', 'maj7#11', 'maj7#5', 'add9',
   'min', 'min6', 'min7', 'min9', 'min11', 'min7b5', 'min(maj7)',
   '7', '9', '13', '7b9', '7#9', '7b5', '7#5', '7#11', '13b9', '7b9b13', '7alt',
-  'dim7', 'aug', 'sus4', '7sus4', '9sus4'
+  'dim7', 'aug', 'sus2', 'sus4', '7sus4', '9sus4'
 ];
 const RADICI = [
   'C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B', 'Cb'

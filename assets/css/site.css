@@ -959,6 +959,7 @@ body.gia-navigato .apertura-foto { animation: none; }
 .stradella-posizioni > div,
 .stradella-gruppo > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .stradella-scelte { display: grid; gap: 12px; margin-top: var(--s3); }
+.stradella-aiuto { max-width: none; margin: 0 0 4px; color: rgba(243, 238, 230, .72); font-size: 15px; }
 .stradella-menu { display: none; }
 .stradella-menu select {
   width: 100%;

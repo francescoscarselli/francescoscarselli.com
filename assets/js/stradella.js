@@ -26,6 +26,7 @@ const TESTI = {
     triade: 'maggiore',
     minore: 'minore',
     gruppi: ['Maggiori', 'Minori', 'Dominanti', 'Altri'],
+    aiuto: 'Qui sotto trovi gli accordi più usati. Nel campo puoi scriverne altri, per esempio C13♯11 o Cmaj13.',
     mantice: 'mantice',
     terra: '↓ verso terra',
     mento: '↑ verso il mento',
@@ -55,6 +56,7 @@ const TESTI = {
     triade: 'major',
     minore: 'minor',
     gruppi: ['Major', 'Minor', 'Dominant', 'Other'],
+    aiuto: 'The most common chords are listed below. You can type others in the field, such as C13♯11 or Cmaj13.',
     mantice: 'bellows',
     terra: '↓ towards the floor',
     mento: '↑ towards the chin',
@@ -70,7 +72,7 @@ const TIPI = [
   ['', '6', '6/9', 'maj7', 'maj9', 'maj7#11', 'maj7#5', 'add9'],
   ['min', 'min6', 'min7', 'min9', 'min11', 'min7b5', 'min(maj7)'],
   ['7', '9', '13', '7b9', '7#9', '7b5', '7#5', '7#11', '13b9', '7b9b13', '7alt'],
-  ['dim7', 'aug', 'sus4', '7sus4', '9sus4']
+  ['dim7', 'aug', 'sus2', 'sus4', '7sus4', '9sus4']
 ];
 const INIZIALE = leggiAccordo('Cmin7b5');
 const BASSI_INIZIALI = 120;
@@ -410,6 +412,7 @@ function monta(sezione) {
     crea('option', { value: FUORI_ELENCO, textContent: testi.altro, hidden: true }));
 
   scelte.replaceChildren(
+    crea('p', { className: 'stradella-aiuto', textContent: testi.aiuto }),
     crea('div', { className: 'stradella-menu' }, menuNota, menuTipo),
     gruppo(testi.nota, RADICI.map((radice) => crea('button', {
       type: 'button', 'data-radice': radice, onclick: () => scegli(radice, accordo.suffisso)
